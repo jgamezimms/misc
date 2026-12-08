@@ -11,7 +11,7 @@ Remove the previous design assignment when changing the selection.
 
 | Kconfig symbol | Design |
 | --- | --- |
-| `CONFIG_LED_DESIGN_CHRISTMAS_TREE=y` | Christmas tree (default; original tree and snow) |
+| `CONFIG_LED_DESIGN_CHRISTMAS_TREE=y` | Christmas tree (Kconfig default; original tree and snow) |
 | `CONFIG_LED_DESIGN_ADVENT_CANDLES=y` | Advent candles |
 | `CONFIG_LED_DESIGN_SNOWMAN=y` | Snowman |
 | `CONFIG_LED_DESIGN_STAR=y` | Star |
@@ -19,13 +19,14 @@ Remove the previous design assignment when changing the selection.
 | `CONFIG_LED_DESIGN_FIRE=y` | Fire |
 | `CONFIG_LED_DESIGN_NEW_YEAR=y` | New year 2027 |
 | `CONFIG_LED_DESIGN_HEART=y` | Heart |
+| `CONFIG_LED_DESIGN_FELIZ_NAVIDAD=y` | Snowman with green Feliz Navidad (selected in prj.conf) |
 | `CONFIG_LED_DESIGN_CUSTOM=y` | Custom frame sequence |
 
 All application-specific settings:
 
 | Symbol | Default | Description |
 | --- | --- | --- |
-| `CONFIG_SAMPLE_LED_UPDATE_DELAY` | 100 | Built-in frame period in ms (1–10000); custom sequences use their own durations. The SPI transfer imposes a practical lower bound. |
+| `CONFIG_SAMPLE_LED_UPDATE_DELAY` | 125 for Feliz Navidad, otherwise 100 | Built-in frame period in ms (1–10000); custom sequences use their own durations. The SPI transfer imposes a practical lower bound. |
 | `CONFIG_LED_BRIGHTNESS_PERCENT` | 100; 25 for custom | Output RGB scale (1–100); not a current limiter. Built-in patterns already use reduced RGB values. |
 | `CONFIG_LED_MATRIX_BOTTOM_FIRST` | y | Original bottom-left first row, serpentine. Set n for top-left first row. |
 | `CONFIG_LED_ADVENT_CANDLES_COUNT` | 4 | Number of lit candles (1–4), only for the Advent design. |
@@ -54,6 +55,29 @@ the requested frame period in milliseconds. CMake builds only the selected
 design implementation; the main loop handles the physical mapping, brightness
 and SPI transmission. New built-in motifs are procedural approximations of the
 browser previews; the original Christmas tree is retained from the existing firmware.
+
+## Feliz Navidad
+
+The current `prj.conf` selects `CONFIG_LED_DESIGN_FELIZ_NAVIDAD=y`.
+The original LED Matrix Studio export contains 114 frames (17 x 17 RGB),
+125 ms each, giving a 14.25-second loop. The text moves left by one pixel
+per frame (8 pixels/s) behind the fixed snowman. Its original RGB is
+(30, 237, 2). The image already includes the studio's background scaling.
+
+`src/designs/feliz_navidad.c` reconstructs the exported frames from a 16-color
+palette, the background image and an 87-column monochrome text mask.
+These arrays use 511 bytes of logical data (plus the 3-byte text color)
+instead of 98,838 raw RGB bytes. All reconstructed RGB values were checked
+against the export; the concatenated row-major frames have FNV-1a32
+`0x34708030`. The masked text is specific to this exported design and is not
+a general font renderer.
+
+Use `CONFIG_SAMPLE_LED_UPDATE_DELAY=125` for the original speed (default for
+this design). `CONFIG_LED_BRIGHTNESS_PERCENT` defaults to 100 for this design,
+meaning no additional scaling of the exported RGB values. Start at a lower
+value (e.g. 25) if required by the external power supply, then increase as
+appropriate. The studio's preview brightness and diffuser are not encoded in
+the export. The actual LED appearance and timing still need hardware testing.
 
 ## Offline design studio
 

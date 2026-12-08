@@ -30,6 +30,9 @@ config LED_DESIGN_NEW_YEAR
 config LED_DESIGN_HEART
 	bool "Heart"
 
+config LED_DESIGN_FELIZ_NAVIDAD
+	bool "Snowman with Feliz Navidad"
+
 config LED_DESIGN_CUSTOM
 	bool "Custom frame sequence"
 endchoice
@@ -37,6 +40,7 @@ endchoice
 config SAMPLE_LED_UPDATE_DELAY
 	int "Frame period in ms for built-in animations"
 	range 1 10000
+	default 125 if LED_DESIGN_FELIZ_NAVIDAD
 	default 100
 	help
 	  Custom animations use the individual frame durations from custom.h.
