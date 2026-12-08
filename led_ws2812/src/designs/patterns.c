@@ -8,12 +8,12 @@
 static uint32_t frame;
 #define RGB(r_, g_, b_) ((struct led_rgb){.r=(r_), .g=(g_), .b=(b_)})
 #define PUT(x,y,c) do { if ((unsigned)(x) < MATRIX_COLS && (unsigned)(y) < MATRIX_ROWS) p[y][x] = (c); } while (0)
-static unsigned triangle(unsigned v, unsigned half)
+static inline unsigned triangle(unsigned v, unsigned half)
 {
 	v %= 2 * half;
 	return v <= half ? v : 2 * half - v;
 }
-static unsigned hash(uint32_t n)
+static inline unsigned hash(uint32_t n)
 {
 	n ^= n >> 16; n *= 0x7feb352dU; n ^= n >> 15;
 	return n;
@@ -51,7 +51,7 @@ uint32_t design_render(struct led_rgb p[MATRIX_ROWS][MATRIX_COLS])
 #elif defined(CONFIG_LED_DESIGN_STAR)
 	static const char *const shape[]={"........*........","........*........",".......***.......",".......***.......","......*****......","..*************..","...***********...","....*********....",".....*******.....","....*********....","....*********....","...****...****...","...**.......**..."};
 	unsigned a=32+triangle(t,24);
-	for (int y=0;y<ARRAY_SIZE(shape);y++) for (int x=0;x<17;x++) if(shape[y][x]=='*') PUT(x,y+2,RGB(a,a*3/4,3));
+	for (int y=0;y<(int)ARRAY_SIZE(shape);y++) for (int x=0;x<17;x++) if(shape[y][x]=='*') PUT(x,y+2,RGB(a,a*3/4,3));
 #elif defined(CONFIG_LED_DESIGN_AURORA)
 	for (int x=0;x<17;x++) {
 		int center=3+triangle(x*2+t/3,10);
