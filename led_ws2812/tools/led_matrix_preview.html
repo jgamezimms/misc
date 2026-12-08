@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LED Matrix Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#111418;--panel:#1a1e24;--line:#323941;--muted:#a3aebc;--accent:#8de5c4;font-family:system-ui,-apple-system,sans-serif;color:#eef3f6;background:var(--bg)}*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:28px 20px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:0}p{color:var(--muted);line-height:1.5;margin:6px 0}small,.muted{color:var(--muted)}.tag{font:12px monospace;border:1px solid var(--line);padding:8px 10px;border-radius:20px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}h2{font-size:17px;margin:0 0 12px}.stage{background:#090b0e;border:1px solid #363b42;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:0}canvas#screen{width:100%;max-width:570px;height:auto;aspect-ratio:1;display:block;touch-action:none;border-radius:4px}.stagefoot,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stagefoot{margin-top:14px;font-size:13px}.controls{display:grid;gap:16px}.section+ .section{border-top:1px solid var(--line);padding-top:16px}.designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}button,select,input{font:inherit}button,select{background:#252b33;color:#eef3f6;border:1px solid #414a55;border-radius:8px;padding:9px 11px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.active{border-color:var(--accent);background:#253a35}button.primary{background:var(--accent);color:#142821;font-weight:650;border-color:var(--accent)}.design{padding:7px;display:grid;gap:5px;text-align:center;min-width:0;font-size:11px}.design canvas{width:100%;height:auto;background:#0d0f12;border-radius:5px;image-rendering:pixelated}.field{display:grid;gap:5px;margin:10px 0}label{font-size:13px}input[type=range]{width:100%;accent-color:var(--accent)}input[type=color]{height:38px;width:50px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px}input[type=checkbox]{accent-color:var(--accent)}.buttons{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px}.swatches{display:flex;gap:6px;flex-wrap:wrap}.swatch{width:28px;height:28px;border-radius:6px;padding:0}.swatch[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}#status{min-height:20px;color:var(--accent);font-size:12px}.hidden{display:none!important}@media(max-width:720px){main{padding:16px 12px}.layout{grid-template-columns:1fr}.panel{padding:12px}.tag{font-size:10px}.designs{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:370px){.designs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><main><header><div><h1>LED Matrix Studio</h1><p>Entwürfe für dein WS2812-Display</p></div><span class="tag">17 × 17 · OFFLINE · v2</span></header><div class="layout"><section class="panel"><div class="row"><h2 id="name">Weihnachtsbaum</h2><small id="type">Animation</small></div><div class="stage"><canvas id="screen" width="612" height="612" aria-label="Vorschau der 17 mal 17 LED-Matrix"></canvas></div><div class="stagefoot"><span id="stats">289 LEDs</span><div class="buttons"><button id="play">⏸ Pause</button><button id="restart">↺ Neustart</button></div></div><p id="desc" class="hint"></p></section><aside class="panel controls"><div class="section"><h2>Designs</h2><div class="designs" id="designs"></div></div><div class="section"><h2>Darstellung</h2><div class="field"><div class="row"><label for="brightness">Helligkeit (Vorschau)</label><small id="bval">75 %</small></div><input id="brightness" type="range" min="1" max="100" value="75"></div><div class="field"><div class="row"><label for="glow">Diffusor / Leuchten</label><small id="gval">65 %</small></div><input id="glow" type="range" min="0" max="100" value="65"></div><div class="field"><div class="row"><label for="speed">Geschwindigkeit</label><small id="sval">1.0 ×</small></div><input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></div><label><input id="grid" type="checkbox"> Pixelraster anzeigen</label></div><div class="section"><h2>Pixel-Editor</h2><p class="hint">Aktuellen Frame übernehmen oder ein leeres Bild zeichnen. Klicken bzw. ziehen, um LEDs zu färben.</p><div class="buttons"><button id="edit">Frame bearbeiten</button><button id="blank">Leeres Bild</button><button id="resumeCustom" disabled>Eigene Sequenz</button><button id="sample">Vorlage als Sequenz</button></div><div id="editor" class="hidden"><div class="row" style="margin:12px 0"><label for="color">Pinselfarbe</label><input id="color" type="color" value="#00ff66"><button id="erase">Radierer</button><button id="undo">Rückgängig</button></div><div class="swatches" id="swatches"></div><div class="field"><label for="frameSelect">Frame</label><select id="frameSelect"></select><label for="duration">Frame-Dauer (ms, 20–60000)</label><input id="duration" type="number" min="20" max="60000" step="1" value="100"></div><div class="buttons"><button id="addFrame">+ Leer</button><button id="duplicateFrame">Duplizieren</button><button id="moveLeft">←</button><button id="moveRight">→</button><button id="deleteFrame">Löschen</button></div><p class="hint" id="sequenceStats"></p></div></div><div class="section"><h2>Export / Import</h2><div class="buttons"><button class="primary" id="exportC">C-Sequenz (custom.h)</button><button id="exportJSON">JSON</button><button id="importJSON">JSON öffnen</button><input id="file" type="file" accept=".json,application/json" hidden></div><p class="hint">Exportiert alle Frames samt Dauer als logische RGB-Zeilen von oben links, ohne Vorschau-Helligkeit. Die Firmware übernimmt die Verdrahtungszuordnung. Eine Vorlage zuerst als Sequenz übernehmen, um ihre Animation zu exportieren.</p><div id="status" role="status" aria-live="polite"></div></div></aside></div><p class="hint" style="margin-top:18px">Keine Internetverbindung, keine externen Bibliotheken. Die Animationen sind neue Vorschau-Entwürfe, keine Kopie der Firmware.</p></main>
+<script>
+'use strict';
+// Add future designs to DESIGNS. Each draw function receives (pixel buffer, time in seconds).
+const W=17,H=17,N=W*H, TAU=2*Math.PI;
+const C={off:[0,0,0],green:[0,220,75],darkGreen:[0,115,38],gold:[255,205,50],red:[255,35,25],blue:[38,83,255],snow:[170,190,255],white:[255,245,225],brown:[180,55,18]};
+const clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
+const rgb=(r,g,b)=>[r,g,b].map(v=>Math.round(clamp(v)));
+const mul=(c,k)=>rgb(...c.map(v=>v*k));
+const empty=()=>Array.from({length:N},()=>[0,0,0]);
+const set=(p,x,y,c)=>{if(Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<W&&y>=0&&y<H)p[y*W+x]=c.slice()};
+const rect=(p,x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)set(p,i,j,c)};
+function hash(n){let v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+function flakes(p,t,count=12){for(let i=0;i<count;i++){let x=Math.floor(hash(i+100)*W),y=Math.floor((hash(i+20)*H+t*(.8+hash(i+80)*1.6))%H);if(!p[y*W+x].some(Boolean))set(p,x,y,mul(C.snow,.5+.5*hash(i+17)))}}
+function tree(p,t){
+ // The two broad branches, red trunk, colored baubles and two snowy rows mirror the photo.
+ const widths=[0,1,1,2,3,4,4,3,4,5,6,6];
+ for(let y=2;y<=11;y++){let r=widths[y];for(let x=8-r;x<=8+r;x++){let gold=x===8||((x+y*2)%7===0);set(p,x,y,gold?mul(C.gold,.8+.2*Math.sin(t*2+x)):mul(C.green,.68+.32*hash(x+y*17)));}}
+ set(p,8,0,C.gold);set(p,7,1,mul(C.white,.8));set(p,8,1,C.gold);
+ for(let y=12;y<=14;y++)rect(p,7,y,3,1,[200,46,26]);
+ for(let x=7;x<=9;x++)set(p,x,11,[235,55,30]);
+ const balls=[[4,6],[6,6],[10,6],[12,6],[3,11],[5,11],[11,11],[13,11],[9,3],[8,4],[4,9]];
+ balls.forEach(([x,y],i)=>set(p,x,y,mul([C.red,C.blue,C.red,C.blue,C.red,C.blue,C.blue,C.red,C.white,C.white,C.white][i],.68+.32*(.5+.5*Math.sin(t*2.7+i)))));
+ for(let y=15;y<17;y++)for(let x=0;x<W;x++)set(p,x,y,mul(C.snow,.45+.25*hash(x+y*W)+.25*(.5+.5*Math.sin(t*2+x*.8))));
+ flakes(p,t,9);
+}
+function candles(p,t){let count=1+Math.floor(t/5)%4;for(let i=0;i<4;i++){let x=2+4*i;rect(p,x,8,2,6,i<count?[140,15,32]:[55,9,15]);rect(p,x,8,2,1,i<count?[250,55,65]:[85,17,20]);set(p,x,7,[60,35,15]);if(i<count){let f=.78+.22*hash(Math.floor(t*9)+i*43);set(p,x,6,mul([255,100,10],f));set(p,x,5,mul(C.gold,f));set(p,x+Math.floor(hash(Math.floor(t*4)+i)*2),4,mul([255,200,30],f));}}for(let x=1;x<16;x++){set(p,x,14,C.darkGreen);if(x%2===0)set(p,x,15,C.green);if(x%4===0)set(p,x,14,C.red)}}
+function snowman(p,t){for(let y=0;y<H;y++)for(let x=0;x<W;x++){let head=(x-8)**2+(y-5)**2<=8,body=(x-8)**2+(y-11)**2<=16;if(head||body)set(p,x,y,C.snow)}rect(p,5,2,7,1,[55,75,120]);rect(p,6,0,5,2,[70,90,135]);set(p,7,4,C.off);set(p,9,4,C.off);set(p,8,5,[255,100,10]);rect(p,5,7,7,1,C.red);rect(p,10,8,1,2,C.red);[10,12,14].forEach(y=>set(p,8,y,[35,45,65]));for(let x=0;x<W;x++)set(p,x,16,mul(C.snow,.45));flakes(p,t,16)}
+function star(p,t){const shape=['.......Y.........','.......Y.........','......YYY........','......YYY........','.....YYYYY.......','.YYYYYYYYYYYYY...','..YYYYYYYYYYY....','...YYYYYYYYY.....','....YYYYYYY......','....YYYYYYY......','...YYYYYYYYY.....','...YYYYYYYYY.....','...YYY...YYY.....','..YY.......YY....','..Y.........Y....'];shape.forEach((s,y)=>[...s].forEach((a,x)=>{if(a==='Y')set(p,x+1,y+1,mul(C.gold,.57+.43*(.5+.5*Math.sin(t*3-Math.hypot(x-7,y-7)*.7))))}));flakes(p,t,8)}
+function aurora(p,t){for(let x=0;x<W;x++)for(let y=0;y<H;y++){let center=6+3*Math.sin(x*.32+t*.45)+1.2*Math.sin(x*.65-t*.7),d=y-center;let a=Math.exp(-d*d/4.5)*(.6+.4*Math.sin(x*.6+t)**2);let b=Math.exp(-((d-3)**2)/5)*.8;set(p,x,y,rgb(75*b,220*a+40*b,110*a+210*b));}for(let i=0;i<10;i++){let x=Math.floor(hash(i+92)*W),y=Math.floor(hash(i+42)*4);if(hash(i+1)>.25)set(p,x,y,mul(C.snow,.25+.35*(.5+.5*Math.sin(t+i))))}}
+function fire(p,t){for(let y=0;y<H;y++)for(let x=0;x<W;x++){let z=H-1-y,h=8+4*Math.sin(x*.53+t*2)+2*Math.sin(x*1.35-t*3)+2*hash(x+Math.floor(t*8)*17);let v=clamp((h-z)/7,0,1);if(v>0)set(p,x,y,rgb(255*Math.min(1,v*2),210*v*v,60*v*v*v));}}
+const DIG={'0':['111','101','101','101','111'],'2':['111','001','111','100','111'],'6':['111','100','111','101','111'],'7':['111','001','001','001','001']};
+function year(p,t){let text='2027';[...text].forEach((ch,i)=>DIG[ch].forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='1')set(p,1+i*4+x,6+y,C.gold)})));for(let i=0;i<28;i++){let age=(t+i*.38)%3,x0=2+Math.floor(hash(i+2)*13),y0=2+Math.floor(hash(i+14)*12),a=i*2.4;let x=Math.round(x0+Math.cos(a)*age*2),y=Math.round(y0+Math.sin(a)*age*2);if(x>=0&&x<W&&y>=0&&y<H&&!p[y*W+x].some(Boolean))set(p,x,y,mul([C.red,C.blue,C.green,C.white][i%4],1-age/3));}}
+function heart(p,t){let shape=['01100110','11111111','11111111','11111111','01111110','00111100','00011000'];for(let y=0;y<7;y++)for(let x=0;x<8;x++)if(shape[y][x]==='1')rect(p,1+x*2,2+y*2,2,2,mul([255,24,76],.65+.35*(.5+.5*Math.sin(t*3))));}
+const DESIGNS=[{name:'Weihnachtsbaum',desc:'Grüne Zweige, goldene Lichter, bunte Kugeln und fallender Schnee – nach deinem Foto.',draw:tree},{name:'Adventskerzen',desc:'Vier Kerzen mit flackernden Flammen; alle fünf Sekunden kommt eine hinzu.',draw:candles},{name:'Schneemann',desc:'Schneemann mit rotem Schal und Schneefall.',draw:snowman},{name:'Stern',desc:'Goldener, pulsierender Stern vor einzelnen Schneeflocken.',draw:star},{name:'Polarlicht',desc:'Langsam wandernde grüne und violette Lichtbänder.',draw:aurora},{name:'Kaminfeuer',desc:'Flackernde rote und gelbe Flammen.',draw:fire},{name:'Silvester 2027',desc:'Goldene Jahreszahl mit farbigem Funkeln.',draw:year},{name:'Herz',desc:'Sanft pulsierendes rotes Pixelherz.',draw:heart}];
+const $=id=>document.getElementById(id),screen=$('screen'),ctx=screen.getContext('2d');let selected=0,time=0,playing=true,last=performance.now(),frame=empty(),custom=null,frames=[],activeFrame=0,frameElapsed=0,history=[],drawing=false,brushOff=false,dirty=true,lastPaint=null;
+function drawFrame(index,t){let p=empty();DESIGNS[index].draw(p,t);return p}
+function render(p){let b=+$('brightness').value/100,g=+$('glow').value/100,step=screen.width/W;ctx.fillStyle=g>0?`rgb(${Math.round(9+g*35)},${Math.round(11+g*34)},${Math.round(15+g*31)})`:'#0b0e12';ctx.fillRect(0,0,screen.width,screen.height);
+ if(g>0){ctx.globalCompositeOperation='screen';p.forEach((c,i)=>{if(!c.some(Boolean))return;let x=(i%W+.5)*step,y=(Math.floor(i/W)+.5)*step, r=step*(.5+.75*g),v=mul(c,b),grad=ctx.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,`rgba(${v.join(',')},${.85*g})`);grad.addColorStop(.28,`rgba(${v.join(',')},${.48*g})`);grad.addColorStop(1,`rgba(${v.join(',')},0)`);ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,2*r,2*r)});ctx.globalCompositeOperation='source-over'}
+ p.forEach((c,i)=>{let x=(i%W+.5)*step,y=(Math.floor(i/W)+.5)*step,lit=c.some(Boolean),v=mul(c,b),r=step*(.24-.08*g);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=lit?`rgb(${v.join(',')})`:(g>.5?'#282a2d':'#1c2229');ctx.fill();if(lit&&g>.05){ctx.beginPath();ctx.arc(x,y,r*.54,0,TAU);ctx.fillStyle=`rgba(255,255,255,${g*b*.48})`;ctx.fill()}});
+ if($('grid').checked){ctx.strokeStyle='rgba(190,205,220,.24)';ctx.lineWidth=1;for(let i=0;i<=W;i++){ctx.beginPath();ctx.moveTo(i*step,0);ctx.lineTo(i*step,screen.height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*step);ctx.lineTo(screen.width,i*step);ctx.stroke()}}
+ $('stats').textContent=`${p.filter(c=>c.some(Boolean)).length} / ${N} LEDs aktiv · 17 × 17`;
+}
+function current(){return selected<0?custom:drawFrame(selected,time)}
+function refresh(){frame=current();render(frame);dirty=false}
+function tick(now){
+ let dt=Math.min(.1,(now-last)/1000)*+$('speed').value;last=now;
+ if(playing&&selected>=0){time+=dt;dirty=true}
+ if(playing&&selected<0&&frames.length){frameElapsed+=dt*1000;let changed=false;while(frameElapsed>=frames[activeFrame].duration_ms){frameElapsed-=frames[activeFrame].duration_ms;activeFrame=(activeFrame+1)%frames.length;custom=frames[activeFrame].pixels;changed=true;}if(changed){syncFrames();dirty=true}}
+ if(dirty)refresh();requestAnimationFrame(tick)
+}
+function updateUI(){let isCustom=selected<0;$('name').textContent=isCustom?'Eigenes Design':DESIGNS[selected].name;$('type').textContent=isCustom?(frames.length+' Frame(s)'):'Animation';$('desc').textContent=isCustom?'Klicken oder ziehen, um einzelne LEDs zu bearbeiten.':DESIGNS[selected].desc;$('editor').classList.toggle('hidden',!isCustom);$('play').disabled=false;$('restart').disabled=false;$('resumeCustom').disabled=!frames.length;$('sample').disabled=isCustom;syncFrames();$('play').textContent=playing?'⏸ Pause':'▶ Start';screen.style.cursor=isCustom?'crosshair':'default';document.querySelectorAll('.design').forEach((e,i)=>{e.classList.toggle('active',i===selected);e.setAttribute('aria-pressed',String(i===selected))});dirty=true;refresh()}
+DESIGNS.forEach((d,i)=>{let button=document.createElement('button');button.className='design';let canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;let c=canvas.getContext('2d');drawFrame(i,i===1?16:1).forEach((v,j)=>{c.fillStyle=`rgb(${v.join(',')})`;c.fillRect(j%W,Math.floor(j/W),1,1)});let label=document.createElement('span');label.textContent=d.name;button.append(canvas,label);button.onclick=()=>{selected=i;time=0;playing=true;updateUI()};$('designs').append(button)});
+$('play').onclick=()=>{playing=!playing;frameElapsed=0;updateUI()};$('restart').onclick=()=>{time=0;frameElapsed=0;if(selected<0)selectFrame(0);updateUI()};['brightness','glow','speed','grid'].forEach(id=>$(id).oninput=()=>{$('bval').textContent=$('brightness').value+' %';$('gval').textContent=$('glow').value+' %';$('sval').textContent=Number($('speed').value).toFixed(2).replace(/0$/,'')+' ×';dirty=true});
+const clone=p=>p.map(c=>c.slice());
+const MAX_FRAMES=256;
+function syncFrames(){
+ const s=$('frameSelect');if(s.options.length!==frames.length){s.replaceChildren(...frames.map((_,i)=>new Option('Frame '+(i+1),i)))}
+ s.value=String(activeFrame);if(frames.length)$('duration').value=frames[activeFrame].duration_ms;
+ const editing=selected<0&&!playing;
+ for(const id of ['duration','addFrame','duplicateFrame','moveLeft','moveRight','deleteFrame','undo','erase','color'])$(id).disabled=!editing;
+ $('addFrame').disabled=$('duplicateFrame').disabled=!editing||frames.length>=MAX_FRAMES;
+ $('deleteFrame').disabled=!editing||frames.length<=1;
+ $('moveLeft').disabled=!editing||activeFrame===0;
+ $('moveRight').disabled=!editing||activeFrame===frames.length-1;
+ $('sequenceStats').textContent=frames.length+' Frames · '+frames.reduce((s,f)=>s+f.duration_ms,0)+' ms · '+(frames.length*N*3/1024).toFixed(1)+' KiB RGB';
+}
+function selectFrame(i){activeFrame=i;custom=frames[i].pixels;frameElapsed=0;history=[];syncFrames();dirty=true}
+function loadFrames(f){frames=f;selected=-1;playing=false;selectFrame(0);updateUI()}
+function edit(p){loadFrames([{pixels:clone(p),duration_ms:100}])}
+$('resumeCustom').onclick=()=>{if(frames.length){selected=-1;playing=false;selectFrame(activeFrame);updateUI()}};
+$('sample').onclick=()=>{
+ if(selected<0)return;
+ const count=Number(prompt('Anzahl Frames (1–256)', selected===1?'200':'40'));
+ if(!Number.isInteger(count)||count<1||count>MAX_FRAMES)return;
+ const period=Number(prompt('Frame-Dauer in ms (20–60000)','100'));
+ if(!Number.isInteger(period)||period<20||period>60000)return;
+ const preset=selected;
+ loadFrames(Array.from({length:count},(_,i)=>({pixels:drawFrame(preset,time+i*period/1000),duration_ms:period})));
+};
+$('frameSelect').onchange=()=>{playing=false;selectFrame(+$('frameSelect').value);updateUI()};
+$('duration').onchange=()=>{let v=Number($('duration').value);if(Number.isInteger(v)&&v>=20&&v<=60000)frames[activeFrame].duration_ms=v;syncFrames()};
+function insertFrame(p){if(playing||frames.length>=MAX_FRAMES)return;frames.splice(activeFrame+1,0,{pixels:p,duration_ms:frames[activeFrame].duration_ms});selectFrame(activeFrame+1);updateUI()}
+$('addFrame').onclick=()=>insertFrame(empty());
+$('duplicateFrame').onclick=()=>insertFrame(clone(custom));
+$('deleteFrame').onclick=()=>{if(frames.length>1&&!playing){frames.splice(activeFrame,1);selectFrame(Math.min(activeFrame,frames.length-1));updateUI()}};
+function moveFrame(delta){let i=activeFrame+delta;if(playing||i<0||i>=frames.length)return;[frames[i],frames[activeFrame]]=[frames[activeFrame],frames[i]];selectFrame(i);updateUI()}
+$('moveLeft').onclick=()=>moveFrame(-1);$('moveRight').onclick=()=>moveFrame(1);
+$('edit').onclick=()=>edit(current());$('blank').onclick=()=>edit(empty());const hexToRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function setBrush(h){brushOff=false;$('color').value=h;$('erase').classList.remove('active');document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed',String(s.dataset.color===h)))}
+['#00ff66','#ff2020','#ffd030','#3260ff','#ffffff','#b0c5ff','#ff7a00','#b000ff','#000000'].forEach(h=>{let b=document.createElement('button');b.className='swatch';b.style.background=h;b.dataset.color=h;b.title=h;b.setAttribute('aria-label','Farbe '+h);b.setAttribute('aria-pressed','false');b.onclick=()=>setBrush(h);$('swatches').append(b)});$('color').oninput=()=>setBrush($('color').value);$('erase').onclick=()=>{brushOff=!brushOff;$('erase').classList.toggle('active',brushOff);document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed','false'))};
+function point(e){let r=screen.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)]}
+function paint(e){let [x,y]=point(e);if(x<0||x>=W||y<0||y>=H){lastPaint=null;return}let c=brushOff?C.off:hexToRgb($('color').value);let [a,b]=lastPaint||[x,y],n=Math.max(Math.abs(x-a),Math.abs(y-b),1);for(let i=0;i<=n;i++)set(custom,Math.round(a+(x-a)*i/n),Math.round(b+(y-b)*i/n),c);lastPaint=[x,y];dirty=true}
+screen.onpointerdown=e=>{if(selected>=0||playing)return;e.preventDefault();history.push(custom.map(c=>c.slice()));if(history.length>40)history.shift();drawing=true;lastPaint=null;screen.setPointerCapture(e.pointerId);paint(e)};screen.onpointermove=e=>{if(drawing)paint(e)};screen.onpointerup=screen.onpointercancel=screen.onlostpointercapture=()=>{drawing=false;lastPaint=null};$('undo').onclick=()=>{if(history.length){custom=history.pop();frames[activeFrame].pixels=custom;dirty=true}};
+function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);$('status').textContent='Export: '+name}
+function slug(){return (selected<0?'custom':DESIGNS[selected].name).toLowerCase().replace(/[^a-z0-9]+/g,'_')}
+function exportFrames(){return selected<0?frames:[{pixels:current(),duration_ms:100}]}
+$('exportC').onclick=()=>{
+ const f=exportFrames();
+ let s='/* Generated by LED Matrix Studio: 17 x 17, logical row-major top-left. */\n#ifndef LED_CUSTOM_FRAMES_H\n#define LED_CUSTOM_FRAMES_H\n#include <stdint.h>\n#include <zephyr/drivers/led_strip.h>\nstatic const struct led_rgb design_frames[][289] = {\n';
+ for(const frame of f){
+  s+='    {\n';
+  for(let i=0;i<N;i+=W)s+='        '+frame.pixels.slice(i,i+W).map(c=>'{ .r = '+c[0]+', .g = '+c[1]+', .b = '+c[2]+' }').join(', ')+',\n';
+  s+='    },\n';
+ }
+ s+='};\nstatic const uint32_t design_frame_duration_ms[] = { '+f.map(v=>v.duration_ms).join(', ')+' };\n#endif\n';
+ download('custom.h',s,'text/plain');
+};
+$('exportJSON').onclick=()=>download(slug()+'.json',JSON.stringify({version:2,width:W,height:H,order:'row-major-top-left',name:$('name').textContent,frames:exportFrames()},null,2),'application/json');
+$('importJSON').onclick=()=>$('file').click();
+function validPixels(p){return Array.isArray(p)&&p.length===N&&p.every(c=>Array.isArray(c)&&c.length===3&&c.every(v=>Number.isInteger(v)&&v>=0&&v<=255))}
+$('file').onchange=async()=>{
+ try {
+  let f=$('file').files[0];if(!f)return;
+  let d=JSON.parse(await f.text());
+  let seq=d.version===1?[{pixels:d.pixels,duration_ms:100}]:d.frames;
+  if(d.width!==W||d.height!==H||d.order!=='row-major-top-left'||![1,2].includes(d.version)||!Array.isArray(seq)||seq.length<1||seq.length>MAX_FRAMES||!seq.every(v=>v&&validPixels(v.pixels)&&Number.isInteger(v.duration_ms)&&v.duration_ms>=20&&v.duration_ms<=60000))throw Error('Erwartet: 17 × 17 RGB, 1–256 Frames, 20–60000 ms.');
+  loadFrames(seq.map(v=>({pixels:clone(v.pixels),duration_ms:v.duration_ms})));
+  $('status').textContent='Importiert: '+f.name
+ }catch(e){$('status').textContent='Import fehlgeschlagen: '+e.message}finally{$('file').value=''}
+};
+updateUI();requestAnimationFrame(tick);
+</script></body></html>
