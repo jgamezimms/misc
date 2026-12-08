@@ -61,15 +61,17 @@ main>.hint{flex:0 0 auto;margin:10px 0 0!important}
   .preview{padding:8px}
   .stagefoot{margin-top:5px}
 }
-</style></head><body><main><header><div><h1>LED Matrix Studio</h1><p>Entwürfe für dein WS2812-Display</p></div><span class="tag">17 × 17 · OFFLINE · v6</span></header><div class="layout"><section class="panel preview" aria-label="LED-Vorschau"><div class="row"><h2 id="name">Weihnachtsbaum</h2><small id="type">Animation</small></div><div class="stage"><canvas id="screen" width="612" height="612" aria-label="Vorschau der 17 mal 17 LED-Matrix"></canvas></div><div class="stagefoot"><span id="stats">289 LEDs</span><div class="buttons"><button id="play">⏸ Pause</button><button id="restart">↺ Neustart</button><button id="captureBackground" title="Aktuellen Frame als statisches Bild für Lauftext übernehmen">Als Lauftext-Bild</button></div></div><p id="desc" class="hint"></p></section><aside class="panel controls" aria-label="Steuerung" tabindex="0"><div class="section"><h2>Designs</h2><div class="designs" id="designs"></div></div><div class="section hidden" id="textControls"><h2>Lauftext</h2><div class="field"><label for="scrollText">Text</label><textarea id="scrollText" rows="2" maxlength="160" placeholder="Dein Text">Frohe Weihnachten!</textarea></div><div class="row"><label for="textColor">Textfarbe</label><input id="textColor" type="color" value="#ffd030"><label for="textBg">Grundfarbe</label><input id="textBg" type="color" value="#000000"></div><div class="field"><label for="textScale">Schriftart / Größe</label><select id="textScale"><option value="bmfont" selected>DejaVu Sans · 16 px (BMFont)</option><option value="1">Pixel-Font · 5 × 7</option><option value="2">Pixel-Font · 10 × 14</option></select><label for="textY">Vertikale Position</label><input type="range" id="textY" min="0" max="1" value="0"><label for="textDir">Richtung</label><select id="textDir"><option value="left">Von rechts nach links</option><option value="right">Von links nach rechts</option></select><div class="row"><label for="textRate">Tempo</label><small id="textRateLabel">8 Pixel/s</small></div><input id="textRate" type="range" min="1" max="25" value="8"><label for="textGap">Pause zwischen Wiederholungen (Pixel)</label><input id="textGap" type="number" min="0" max="64" value="8"></div><div class="field" style="border-top:1px solid var(--line);padding-top:12px">
-<label for="textImage">Bild hinter dem Text</label>
+</style></head><body><main><header><div><h1>LED Matrix Studio</h1><p>Entwürfe für dein WS2812-Display</p></div><span class="tag">17 × 17 · OFFLINE · v7</span></header><div class="layout"><section class="panel preview" aria-label="LED-Vorschau"><div class="row"><h2 id="name">Weihnachtsbaum</h2><small id="type">Animation</small></div><div class="stage"><canvas id="screen" width="612" height="612" aria-label="Vorschau der 17 mal 17 LED-Matrix"></canvas></div><div class="stagefoot"><span id="stats">289 LEDs</span><div class="buttons"><button id="play">⏸ Pause</button><button id="restart">↺ Neustart</button><button id="captureBackground" title="Aktuellen Frame als statisches Bild für Lauftext übernehmen">Als Lauftext-Bild</button></div></div><p id="desc" class="hint"></p></section><aside class="panel controls" aria-label="Steuerung" tabindex="0"><div class="section"><h2>Designs</h2><div class="designs" id="designs"></div></div><div class="section hidden" id="textControls"><h2>Lauftext</h2><div class="field"><label for="scrollText">Text</label><textarea id="scrollText" rows="2" maxlength="160" placeholder="Dein Text">Frohe Weihnachten!</textarea></div><div class="row"><label for="textColor">Textfarbe</label><input id="textColor" type="color" value="#ffd030"><label for="textBg">Grundfarbe</label><input id="textBg" type="color" value="#000000"></div><div class="field"><label for="textScale">Schriftart / Größe</label><select id="textScale"><option value="bmfont" selected>DejaVu Sans · 16 px (BMFont)</option><option value="1">Pixel-Font · 5 × 7</option><option value="2">Pixel-Font · 10 × 14</option></select><label for="textY">Vertikale Position</label><input type="range" id="textY" min="0" max="1" value="0"><label for="textDir">Richtung</label><select id="textDir"><option value="left">Von rechts nach links</option><option value="right">Von links nach rechts</option></select><div class="row"><label for="textRate">Tempo</label><small id="textRateLabel">8 Pixel/s</small></div><input id="textRate" type="range" min="1" max="25" value="8"><label for="textGap">Pause zwischen Wiederholungen (Pixel)</label><input id="textGap" type="number" min="0" max="64" value="8"></div><div class="field" style="border-top:1px solid var(--line);padding-top:12px">
+<label for="textImage">Bild / Motiv</label>
 <select id="textImage"><option value="none">Kein Bild (nur Text)</option></select>
+<label for="textLayer">Ebenenreihenfolge</label>
+<select id="textLayer"><option value="front">Text vorne · Bild hinten</option><option value="back">Bild vorne · Text hinten</option></select>
 <div class="buttons"><button id="importTextImage">Bild öffnen (PNG/JPG)</button><input id="textImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
 <div class="row"><label for="textImageLevel">Bildhelligkeit (Export)</label><small id="textImageLevelLabel">30 %</small></div>
 <input id="textImageLevel" type="range" min="0" max="100" value="30">
 <label><input id="textImageAnimate" type="checkbox"> Hintergrundmotiv animieren</label>
-<label><input id="textBand" type="checkbox"> Farbiger Streifen hinter Schrift (besser lesbar)</label>
-<p class="hint" id="textImageHint">Das Motiv bleibt sichtbar, wo keine Buchstaben leuchten. Die Bildhelligkeit gilt auch für den Export. Für ein eigenes Pixelbild: im Pixel-Editor zeichnen und oberhalb der Vorschau „Als Lauftext-Bild“ klicken.</p></div>
+<label><input id="textBand" type="checkbox"> Farbiger Streifen hinter Schrift (nur Text vorne)</label>
+<p class="hint" id="textImageHint">Text vorne: Schriftpixel verdecken das Motiv. Text hinten: leuchtende Bildpixel verdecken die Schrift, schwarze Bildpixel sind transparent. Die Bildhelligkeit gilt auch für den Export. Für ein eigenes Pixelbild: im Pixel-Editor zeichnen und oberhalb der Vorschau „Als Lauftext-Bild“ klicken.</p></div>
 <div class="buttons"><button id="textSequence" class="primary">Lauftext als Sequenz</button></div><p class="hint" id="textInfo"></p></div><div class="section"><h2>Darstellung</h2><div class="field"><div class="row"><label for="brightness">Helligkeit (Vorschau)</label><small id="bval">75 %</small></div><input id="brightness" type="range" min="1" max="100" value="75"></div><div class="field"><div class="row"><label for="glow">Diffusor / Leuchten</label><small id="gval">65 %</small></div><input id="glow" type="range" min="0" max="100" value="65"></div><div class="field"><div class="row"><label for="speed">Geschwindigkeit</label><small id="sval">1.0 ×</small></div><input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></div><label><input id="grid" type="checkbox"> Pixelraster anzeigen</label></div><div class="section"><h2>Pixel-Editor</h2><p class="hint">Aktuellen Frame übernehmen oder ein leeres Bild zeichnen. Klicken bzw. ziehen, um LEDs zu färben.</p><div class="buttons"><button id="edit">Frame bearbeiten</button><button id="blank">Leeres Bild</button><button id="resumeCustom" disabled>Eigene Sequenz</button><button id="sample">Vorlage als Sequenz</button></div><div id="editor" class="hidden"><div class="row" style="margin:12px 0"><label for="color">Pinselfarbe</label><input id="color" type="color" value="#00ff66"><button id="erase">Radierer</button><button id="undo">Rückgängig</button></div><div class="swatches" id="swatches"></div><div class="field"><label for="frameSelect">Frame</label><select id="frameSelect"></select><label for="duration">Frame-Dauer (ms, 20–60000)</label><input id="duration" type="number" min="20" max="60000" step="1" value="100"></div><div class="buttons"><button id="addFrame">+ Leer</button><button id="duplicateFrame">Duplizieren</button><button id="moveLeft">←</button><button id="moveRight">→</button><button id="deleteFrame">Löschen</button></div><p class="hint" id="sequenceStats"></p></div></div><div class="section"><h2>Export / Import</h2><div class="buttons"><button class="primary" id="exportC">C-Sequenz (custom.h)</button><button id="exportJSON">JSON</button><button id="importJSON">JSON öffnen</button><input id="file" type="file" accept=".json,application/json" hidden></div><p class="hint">Exportiert alle Frames samt Dauer als logische RGB-Zeilen von oben links, ohne Vorschau-Helligkeit. Die Firmware übernimmt die Verdrahtungszuordnung. Andere animierte Vorlagen zuerst als Sequenz übernehmen. Lauftext wird mit dem gewählten Hintergrund direkt als vollständiger Durchlauf exportiert. Bei animiertem Hintergrund startet dessen Bewegung bei jeder exportierten Schleife neu.</p><div id="status" role="status" aria-live="polite"></div></div></aside></div><p class="hint" style="margin-top:18px">Keine Internetverbindung, keine externen Bibliotheken. Die Animationen sind neue Vorschau-Entwürfe, keine Kopie der Firmware.</p></main>
 <script>
 'use strict';
@@ -132,11 +134,10 @@ function textSettings(){
  const cycle=Math.max(1,W+width+gap);
  const color=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  return {bm,glyphs,height,chars,scale,rate,gap,top,width,cycle,glyphWidth,stride,fg:color($('textColor').value),bg:color($('textBg').value),right:$('textDir').value==='right',
- image:$('textImage').value||'none',imageLevel:clamp(Number($('textImageLevel').value)/100,0,1),animateImage:$('textImageAnimate').checked,band:$('textBand').checked,captured:capturedTextImage,imported:importedTextImage};
+ image:$('textImage').value||'none',imageLevel:clamp(Number($('textImageLevel').value)/100,0,1),animateImage:$('textImageAnimate').checked,textBehind:$('textLayer').value==='back',band:$('textBand').checked,captured:capturedTextImage,imported:importedTextImage};
 }
-// Compose independently: background pixels first, then optional contrast band,
- // then only the lit pixels of the text glyphs. Do not mutate source images.
-function composeTextBackground(p,s,step){
+// Resolve the image independently of the text and preserve source pixels.
+function getTextImage(s,step){
  let source=null;
  if(s.image==='captured')source=s.captured;
  else if(s.image==='imported')source=s.imported;
@@ -146,11 +147,18 @@ function composeTextBackground(p,s,step){
    source=drawFrame(index,s.animateImage?step/s.rate:(index===1?16:1));
   }
  }
- for(let i=0;i<N;i++)p[i]=source?mul(source[i],s.imageLevel):s.bg.slice();
- if(s.band&&source)rect(p,0,s.top,W,s.height,s.bg);
+ return source?source.map(c=>mul(c,s.imageLevel)):null;
 }
 function drawTextStep(p,s,step){
- composeTextBackground(p,s,step);
+ const image=getTextImage(s,step);
+ // In front mode preserve the original background/contrast-band behavior.
+ for(let i=0;i<N;i++)p[i]=image&&!s.textBehind?image[i].slice():s.bg.slice();
+ if(s.band&&image&&!s.textBehind)rect(p,0,s.top,W,s.height,s.bg);
+ drawTextGlyphs(p,s,step);
+ // Black/off image pixels are transparent in foreground-image mode.
+ if(image&&s.textBehind)for(let i=0;i<N;i++)if(image[i].some(Boolean))p[i]=image[i].slice();
+}
+function drawTextGlyphs(p,s,step){
  if(!s.chars.length)return;
  const phase=((step%s.cycle)+s.cycle)%s.cycle;
  const start=s.right?phase-s.width:W-phase;
@@ -230,13 +238,13 @@ $('textImageFile').onchange=async()=>{
  }catch(e){$('status').textContent='Bildimport fehlgeschlagen: '+e.message;}
  finally{URL.revokeObjectURL(url);input.value='';}
 };
-['textImage','textImageLevel','textImageAnimate','textBand'].forEach(id=>$(id).oninput=()=>{updateTextInfo();dirty=true;});
+['textImage','textLayer','textImageLevel','textImageAnimate','textBand'].forEach(id=>$(id).oninput=()=>{updateTextInfo();dirty=true;});
 function updateTextInfo(){
  const s=textSettings(),speed=Number($('speed').value)||1;
  const duration=Math.max(20,Math.round(1000/(s.rate*speed)));
  $('textRateLabel').textContent=s.rate+' Pixel/s';
  $('textImageLevelLabel').textContent=Math.round(s.imageLevel*100)+' %';
- $('textImageLevel').disabled=s.image==='none';$('textBand').disabled=s.image==='none';$('textImageAnimate').disabled=!s.image.startsWith('preset:');
+ $('textLayer').disabled=s.image==='none';$('textImageLevel').disabled=s.image==='none';$('textBand').disabled=s.image==='none'||s.textBehind;$('textImageAnimate').disabled=!s.image.startsWith('preset:');
  $('textY').max=H-s.height;$('textY').value=s.top;
  const unsupported=[...new Set(s.chars.filter(c=>s.bm?!bmGlyph(c):!Object.prototype.hasOwnProperty.call(TEXT_FONT,c)))];
  $('textInfo').textContent=s.cycle+' Schritte pro Durchlauf · '+(s.cycle/(s.rate*speed)).toFixed(2)+' s Vorschau'+(s.cycle>MAX_FRAMES?' · Zu lang für C-/JSON-Export (max. 256 Frames).':' · Export: '+duration+' ms/Frame')+(unsupported.length?' · Nicht unterstützte Zeichen werden als ? angezeigt.':'');
