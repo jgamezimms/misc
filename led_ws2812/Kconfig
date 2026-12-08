@@ -1,17 +1,70 @@
 # Copyright (c) 2019 Nordic Semiconductor ASA
 # SPDX-License-Identifier: Apache-2.0
-
 mainmenu "WS2812 matrix application"
-
 menu "Matrix animation"
+choice LED_DESIGN
+	prompt "LED matrix design"
+	default LED_DESIGN_CHRISTMAS_TREE
+
+config LED_DESIGN_CHRISTMAS_TREE
+	bool "Christmas tree"
+
+config LED_DESIGN_ADVENT_CANDLES
+	bool "Advent candles"
+
+config LED_DESIGN_SNOWMAN
+	bool "Snowman"
+
+config LED_DESIGN_STAR
+	bool "Star"
+
+config LED_DESIGN_AURORA
+	bool "Aurora"
+
+config LED_DESIGN_FIRE
+	bool "Fire"
+
+config LED_DESIGN_NEW_YEAR
+	bool "New year 2027"
+
+config LED_DESIGN_HEART
+	bool "Heart"
+
+config LED_DESIGN_FELIZ_NAVIDAD
+	bool "Snowman with Feliz Navidad"
+
+config LED_DESIGN_CUSTOM
+	bool "Custom frame sequence"
+endchoice
 
 config SAMPLE_LED_UPDATE_DELAY
-	int "Delay between LED updates in ms"
+	int "Frame period in ms for built-in animations"
 	range 1 10000
+	default 125 if LED_DESIGN_FELIZ_NAVIDAD
 	default 100
 	help
-	  Delay between LED updates in ms.
+	  Custom animations use the individual frame durations from custom.h.
 
+config LED_BRIGHTNESS_PERCENT
+	int "Output RGB brightness in percent"
+	range 1 100
+	default 25 if LED_DESIGN_CUSTOM
+	default 100
+	help
+	  Scale RGB before writing to the strip. Built-in designs already use
+	  reduced RGB values. This is not a calibrated current limiter.
+
+config LED_MATRIX_BOTTOM_FIRST
+	bool "First strip row is the bottom row (left to right)"
+	default y
+	help
+	  Preserve the original E_UP_BOTTOM mapping. Disable for top-left
+	  first row. Both layouts alternate direction on subsequent rows.
+
+config LED_ADVENT_CANDLES_COUNT
+	int "Number of lit Advent candles"
+	depends on LED_DESIGN_ADVENT_CANDLES
+	range 1 4
+	default 4
 endmenu
-
 source "Kconfig.zephyr"

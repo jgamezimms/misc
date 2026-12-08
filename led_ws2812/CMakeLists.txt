@@ -1,8 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-
 cmake_minimum_required(VERSION 3.20.0)
-
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(led_ws2812)
-
 target_sources(app PRIVATE src/main.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_CHRISTMAS_TREE app PRIVATE src/designs/christmas_tree.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_ADVENT_CANDLES app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_SNOWMAN app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_STAR app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_AURORA app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_FIRE app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_NEW_YEAR app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_HEART app PRIVATE src/designs/patterns.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_CUSTOM app PRIVATE src/designs/custom.c)
+target_sources_ifdef(CONFIG_LED_DESIGN_FELIZ_NAVIDAD app PRIVATE src/designs/feliz_navidad.c)
