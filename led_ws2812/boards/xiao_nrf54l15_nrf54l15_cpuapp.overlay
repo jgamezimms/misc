@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#include <zephyr/dt-bindings/led/led.h>
+
+/ {
+	aliases {
+		led-strip = &led_strip;
+	};
+};
+
+/*
+ * Use the board's SPIM00 pinctrl: D10 / P2.02 is MOSI (LED DIN).
+ * D8 / P2.01 (SCK) and D9 / P2.04 (MISO) are also reserved by SPI,
+ * but are not connected to the LED matrix. No chip select is needed.
+ */
+&spi00 {
+	status = "okay";
+
+	led_strip: ws2812@0 {
+		compatible = "worldsemi,ws2812-spi";
+		reg = <0>;
+
+		/* Preserve the original dongle's SPI symbol encoding. */
+		spi-max-frequency = <4000000>;
+		bits-per-symbol = <8>;
+		spi-one-frame = <0x70>;
+		spi-zero-frame = <0x40>;
+
+		chain-length = <289>;
+		color-mapping = <LED_COLOR_ID_GREEN
+				 LED_COLOR_ID_RED
+				 LED_COLOR_ID_BLUE>;
+	};
+};
