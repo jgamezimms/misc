@@ -48,12 +48,12 @@ static e_matrixDirecton matrixDirection = E_UP_BOTTOM;
 #define LED_C_BRO RGB(0x30, 0x10, 0x04)   	/* brown */
 #define LED_C_OFF  RGB(0x00, 0x00, 0x00)	/* off */
 
-static const struct led_rgb colorSequence[] = 
-{
-	LED_C_RED, 
-	LED_C_GRE, 
-	LED_C_BLU
-};
+// static const struct led_rgb colorSequence[] =
+// {
+// 	LED_C_RED,
+// 	LED_C_GRE,
+// 	LED_C_BLU
+// };
 
 // This are values sent to the led strip
 static struct led_rgb pixels[STRIP_NUM_PIXELS];
@@ -84,29 +84,29 @@ static struct led_rgb pixels[STRIP_NUM_PIXELS];
 // };
 
 // This the desired image
-// static const struct led_rgb christmas_tree[17][17] = 
-// {
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-// 	{LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_YEL, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+static const struct led_rgb christmas_tree[17][17] =
+{
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+	{LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_YEL, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
 
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_YE2, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-    
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_BLU, LED_C_YE2, LED_C_YE2, LED_C_YE2, LED_C_BLU, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_YE2, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
 
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_BLU, LED_C_OFF, LED_C_BRO, LED_C_RED, LED_C_BRO, LED_C_OFF, LED_C_BLU, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-// 	{LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_BRO, LED_C_BRO, LED_C_BRO, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_BRO, LED_C_BRO, LED_C_BRO, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-//     {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_BRO, LED_C_BRO, LED_C_BRO, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
-// 	{LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI},
-// 	{LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI}
-// };
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_BLU, LED_C_YE2, LED_C_YE2, LED_C_YE2, LED_C_BLU, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_GRE, LED_C_YE2, LED_C_GRE, LED_C_OFF, LED_C_OFF},
+
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_BLU, LED_C_OFF, LED_C_BRO, LED_C_RED, LED_C_BRO, LED_C_OFF, LED_C_BLU, LED_C_OFF, LED_C_RED, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+	{LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_BRO, LED_C_BRO, LED_C_BRO, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_BRO, LED_C_BRO, LED_C_BRO, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+    {LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_BRO, LED_C_BRO, LED_C_BRO, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
+	{LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI},
+	{LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI, LED_C_WHI}
+};
 
 // static const struct led_rgb text_2025[17][17] = 
 // {
@@ -132,29 +132,29 @@ static struct led_rgb pixels[STRIP_NUM_PIXELS];
 // 	{LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF, LED_C_OFF},
 // };
 
-static const bool text_mask_2025[17][17] = 
-{
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0},
-    {0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0},
-    {0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0},
-    {0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0},
-
-    {0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-
-	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
+// static const bool text_mask_2025[17][17] =
+// {
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+// 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//     {0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0},
+//     {0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0},
+//     {0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0},
+//     {0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0},
+//
+//     {0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0},
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+// 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+//
+// 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+// 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+// };
 
 static int8_t snowScreen[17][17] = {0};
 static struct led_rgb finalImage[17][17];
@@ -221,37 +221,10 @@ int main(void)
 
 	LOG_INF("Displaying pattern on strip");
 
-	const int64_t refreshTimeMs = 2000;
-	int64_t timeOld_ms = -refreshTimeMs-1;
-	int64_t timeCurrent_ms;
-	size_t colorIndex = 0;
 	while(1)
 	{
-		// (Re)Draw Image
-		//memcpy(finalImage, christmas_tree, sizeof(finalImage));
-		for(size_t row = 0; row < MATRIX_ROWS; row++)
-		{
-			for(size_t col = 0; col < MATRIX_COLS; col ++)
-			{
-				if(text_mask_2025[row][col])
-				{
-					finalImage[row][col] = colorSequence[colorIndex];
-				}
-				else 
-				{
-					finalImage[row][col] = (struct led_rgb)LED_C_OFF;
-				}
-			}
-		}
-		timeCurrent_ms = k_uptime_get();		
-		if((timeCurrent_ms - timeOld_ms) > refreshTimeMs)
-		{
-			timeOld_ms = timeCurrent_ms;
-			if(++colorIndex >= sizeof(colorSequence)/sizeof(colorSequence[0]))
-			{
-				colorIndex = 0;
-			}
-		}
+		// Restore the tree before applying this frame's snow.
+		memcpy(finalImage, christmas_tree, sizeof(finalImage));
 		// Apply snow mask
 		for(uint8_t snowRow = MATRIX_ROWS-1; snowRow > 0; snowRow--)
 		{

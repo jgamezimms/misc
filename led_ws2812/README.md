@@ -6,13 +6,14 @@ release; no external board package or nRF Connect SDK is required.
 
 ## Animation
 
-The original 17 x 17 serpentine matrix animation is retained:
+The 17 x 17 serpentine matrix displays the original decorated Christmas tree:
 
-- A `2025` mask cycles through red, green and blue every two seconds.
+- A green tree with yellow highlights, red/blue decorations, a yellow star,
+  a brown trunk and white ground is displayed.
 - Snow falls over the image, advancing one row per update (100 ms by default).
-- The original commented-out Christmas tree images, static year image and
-  moving-pixel test remain in `src/main.c` for reference. Advent candles were
-  not present in the supplied source.
+- The white/green tree variant, year images and moving-pixel test remain
+  commented out in `src/main.c` for reference. Advent candles were not present
+  in the supplied source.
 
 `MATRIX_ROWS`, `MATRIX_COLS`, the image arrays and the overlay's `chain-length`
 describe the same fixed **289-pixel** matrix. A build assertion catches a
@@ -100,7 +101,7 @@ orientation or flashing on physical hardware.
 - Board: `xiao_nrf54l15/nrf54l15/cpuapp`.
 - Zephyr SDK: 1.0.1, Arm GNU compiler 14.3.0.
 - A pristine build completed and generated `zephyr.elf` and `zephyr.hex`.
-- Reported usage: 42,612 bytes flash and 16,048 bytes RAM.
+- Reported usage: 43,004 bytes flash and 16,048 bytes RAM.
 - No compiler warnings. CMake emits the expected warning about the timer-based
   test random generator, which is used only for the snow effect.
 - No hardware test or flashing has been performed.
