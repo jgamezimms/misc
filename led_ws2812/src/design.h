@@ -8,4 +8,8 @@
 #define MATRIX_PIXELS (MATRIX_ROWS * MATRIX_COLS)
 /* Render logical top-left row-major RGB pixels. Return the frame period in ms. */
 uint32_t design_render(struct led_rgb pixels[MATRIX_ROWS][MATRIX_COLS]);
+#ifdef CONFIG_LED_DESIGN_CUSTOM
+/* Brightness of the generated sequence, or the legacy Kconfig default. */
+uint8_t design_brightness_percent(void);
+#endif
 #endif

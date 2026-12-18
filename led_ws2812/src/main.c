@@ -18,15 +18,21 @@ static struct led_rgb pixels[MATRIX_PIXELS];
 
 static void map_image(void)
 {
+#ifdef CONFIG_LED_DESIGN_CUSTOM
+	const uint8_t brightness = design_brightness_percent();
+#else
+	const uint8_t brightness = CONFIG_LED_BRIGHTNESS_PERCENT;
+#endif
+
 	for (size_t row = 0; row < MATRIX_ROWS; row++) {
 		size_t y = IS_ENABLED(CONFIG_LED_MATRIX_BOTTOM_FIRST) ? MATRIX_ROWS - 1 - row : row;
 		for (size_t col = 0; col < MATRIX_COLS; col++) {
 			size_t x = row % 2 ? MATRIX_COLS - 1 - col : col;
 			struct led_rgb c = image[y][x];
 			pixels[row * MATRIX_COLS + col] = (struct led_rgb){
-				.r = c.r * CONFIG_LED_BRIGHTNESS_PERCENT / 100,
-				.g = c.g * CONFIG_LED_BRIGHTNESS_PERCENT / 100,
-				.b = c.b * CONFIG_LED_BRIGHTNESS_PERCENT / 100,
+				.r = c.r * brightness / 100,
+				.g = c.g * brightness / 100,
+				.b = c.b * brightness / 100,
 			};
 		}
 	}

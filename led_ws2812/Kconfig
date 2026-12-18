@@ -4,7 +4,7 @@ mainmenu "WS2812 matrix application"
 menu "Matrix animation"
 choice LED_DESIGN
 	prompt "LED matrix design"
-	default LED_DESIGN_CHRISTMAS_TREE
+	default LED_DESIGN_CUSTOM
 
 config LED_DESIGN_CHRISTMAS_TREE
 	bool "Christmas tree"
@@ -51,7 +51,8 @@ config LED_BRIGHTNESS_PERCENT
 	default 25 if LED_DESIGN_CUSTOM
 	default 100
 	help
-	  Scale RGB before writing to the strip. Built-in designs already use
+	  Fallback RGB brightness for legacy custom headers. Generated headers
+	  can specify their own brightness. Built-in designs already use
 	  reduced RGB values. This is not a calibrated current limiter.
 
 config LED_MATRIX_BOTTOM_FIRST

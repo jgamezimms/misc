@@ -4,105 +4,82 @@ Standalone application for **upstream Zephyr v4.4.0**, targeting
 `xiao_nrf54l15/nrf54l15/cpuapp`. The board definition is included in that Zephyr
 release; no external board package or nRF Connect SDK is required.
 
-## Designs and configuration
+## Design workflow
 
-Select exactly one design in `prj.conf` (or use `west build -t menuconfig`).
-Remove the previous design assignment when changing the selection.
+Open [tools/led_matrix_preview.html](tools/led_matrix_preview.html) locally.
+No server, network or installation is required.
 
-| Kconfig symbol | Design |
-| --- | --- |
-| `CONFIG_LED_DESIGN_CHRISTMAS_TREE=y` | Christmas tree (Kconfig default; original tree and snow) |
-| `CONFIG_LED_DESIGN_ADVENT_CANDLES=y` | Advent candles |
-| `CONFIG_LED_DESIGN_SNOWMAN=y` | Snowman |
-| `CONFIG_LED_DESIGN_STAR=y` | Star |
-| `CONFIG_LED_DESIGN_AURORA=y` | Aurora |
-| `CONFIG_LED_DESIGN_FIRE=y` | Fire |
-| `CONFIG_LED_DESIGN_NEW_YEAR=y` | New year 2027 |
-| `CONFIG_LED_DESIGN_HEART=y` | Heart |
-| `CONFIG_LED_DESIGN_FELIZ_NAVIDAD=y` | Snowman with green Feliz Navidad (selected in prj.conf) |
-| `CONFIG_LED_DESIGN_CUSTOM=y` | Custom frame sequence |
+1. Choose a preset, edit pixels, create scrolling text or open a JSON design.
+2. In **Design-Bibliothek**, click **Zephyr-App-Ordner öffnen** and select
+   the `led_ws2812` application directory (not the repository root).
+   Grant write permission when the browser asks. The studio scans `designs/`
+   for JSON files. Select one and click **Design öffnen** to load it.
+3. Enter a name, set the firmware LED brightness and optionally click
+   **In Bibliothek speichern**. This saves an editable JSON file in
+   `designs/` (existing files require confirmation before overwrite).
+4. Click **Für Zephyr aktivieren**. This generates and writes
+   `src/designs/custom.h` from the current design. Saving a library design
+   and activating it are independent operations.
+5. Run the normal build and flash commands below. No source or Kconfig
+   editing is needed between designs.
 
-All application-specific settings:
+The direct folder workflow uses the browser's File System Access API
+(e.g. Chromium). Connect the folder again after reopening the page.
+If folder access is unsupported or permission is denied, use the JSON and
+C-header download buttons under **Export / Import**; copy the downloaded
+`custom.h` to `src/designs/custom.h` manually. No config edits are needed.
+
+The [design library](designs/) contains previous designs in the existing
+JSON v2 frame format. JSON v1 static images remain importable. Presets can
+be exported directly as sampled animations (default 40 frames, 200 for
+Advent candles, 100 ms per frame). The count and duration can be adjusted
+in the studio; sampling starts at animation time zero. Scrolling text is
+exported as one full cycle, including its selected background. All designs
+loop. When saving or exporting, the speed control is baked into the frame
+durations (rounded to milliseconds, minimum 20 ms); imported sequences
+start at 1× speed. Text and animated presets are saved as frame sequences,
+not as their original text/animation parameters.
+
+The editor supports up to 512 frames to accommodate the existing 344-frame
+Manami design. A frame consumes 867 bytes of RGB data plus 4 bytes for
+duration, assuming a three-byte LED RGB structure. The 512-frame limit
+therefore represents about 436 KiB of frame data before other firmware
+overhead; actual usage is reported by the Zephyr build. Preview brightness
+and diffuser settings do not affect exported data. **LED-Helligkeit
+(Firmware)** controls the output scale and defaults to 25%; this is not
+a calibrated current limiter. Actual timing is limited by the LED transfer
+and scheduling. Preview motifs are not bit-identical to procedural firmware.
+
+## Firmware and configuration
+
+The checked-in `prj.conf` selects `CONFIG_LED_DESIGN_CUSTOM=y` by default.
+The existing generic frame player reads `src/designs/custom.h`; the
+checked-in header is the previous 120-frame custom sequence. The library
+is not linked into firmware. Only the active header contributes frame data.
+The main loop maps logical top-left row-major RGB to the physical serpentine
+wiring and applies output brightness once.
 
 | Symbol | Default | Description |
 | --- | --- | --- |
-| `CONFIG_SAMPLE_LED_UPDATE_DELAY` | 125 for Feliz Navidad, otherwise 100 | Built-in frame period in ms (1–10000); custom sequences use their own durations. The SPI transfer imposes a practical lower bound. |
-| `CONFIG_LED_BRIGHTNESS_PERCENT` | 100; 25 for custom | Output RGB scale (1–100); not a current limiter. Built-in patterns already use reduced RGB values. |
+| `CONFIG_LED_DESIGN_CUSTOM` | y | Generic frame sequence player. Leave selected for studio exports. |
+| `CONFIG_LED_BRIGHTNESS_PERCENT` | 25 for custom, otherwise 100 | Legacy brightness fallback when the header has no brightness field; also used by procedural designs. |
 | `CONFIG_LED_MATRIX_BOTTOM_FIRST` | y | Original bottom-left first row, serpentine. Set n for top-left first row. |
-| `CONFIG_LED_ADVENT_CANDLES_COUNT` | 4 | Number of lit candles (1–4), only for the Advent design. |
+| `CONFIG_SAMPLE_LED_UPDATE_DELAY` | 125 for Feliz Navidad, otherwise 100 | Built-in frame period in ms (1–10000); custom sequences use their own durations. |
+| `CONFIG_LED_ADVENT_CANDLES_COUNT` | 4 | Number of lit candles (1–4), only for the legacy Advent design. |
 
-Other settings explicitly present in `prj.conf`:
+The old procedural C implementations and optional Kconfig design choices
+(Christmas tree, Advent candles, Snowman, Star, Aurora, Fire, New Year,
+Heart, and Feliz Navidad) are retained for manual development. Switching
+to one of those legacy implementations requires changing the Kconfig
+choice; this is not necessary for the new studio workflow. The legacy
+Feliz Navidad renderer reconstructs 114 frames losslessly from a palette,
+background, and text mask; the corresponding editable library sequence
+has been reconstructed and checked against its original RGB checksum
+`0x34708030`.
 
-| Symbol | Value | Purpose |
-| --- | --- | --- |
-| `CONFIG_LOG` | y | Enable logging. |
-| `CONFIG_LOG_DEFAULT_LEVEL` | 3 | INFO logging. |
-| `CONFIG_LED_STRIP` | y | Enable LED strip subsystem. |
-| `CONFIG_WS2812_STRIP_SPI` | y | WS2812 SPI driver. |
-| `CONFIG_SPI` | y | SPI subsystem. |
-| `CONFIG_TEST_RANDOM_GENERATOR` | y | Non-cryptographic random source for decorative snow. |
-
-Example: to use Advent candles, replace the design line in `prj.conf` with:
-
-```ini
-CONFIG_LED_DESIGN_ADVENT_CANDLES=y
-CONFIG_LED_ADVENT_CANDLES_COUNT=2
-CONFIG_SAMPLE_LED_UPDATE_DELAY=100
-```
-
-The matrix has 289 pixels. Each design implements `design_render()`, returning
-the requested frame period in milliseconds. CMake builds only the selected
-design implementation; the main loop handles the physical mapping, brightness
-and SPI transmission. New built-in motifs are procedural approximations of the
-browser previews; the original Christmas tree is retained from the existing firmware.
-
-## Feliz Navidad
-
-The current `prj.conf` selects `CONFIG_LED_DESIGN_FELIZ_NAVIDAD=y`.
-The original LED Matrix Studio export contains 114 frames (17 x 17 RGB),
-125 ms each, giving a 14.25-second loop. The text moves left by one pixel
-per frame (8 pixels/s) behind the fixed snowman. Its original RGB is
-(30, 237, 2). The image already includes the studio's background scaling.
-
-`src/designs/feliz_navidad.c` reconstructs the exported frames from a 16-color
-palette, the background image and an 87-column monochrome text mask.
-These arrays use 511 bytes of logical data (plus the 3-byte text color)
-instead of 98,838 raw RGB bytes. All reconstructed RGB values were checked
-against the export; the concatenated row-major frames have FNV-1a32
-`0x34708030`. The masked text is specific to this exported design and is not
-a general font renderer.
-
-Use `CONFIG_SAMPLE_LED_UPDATE_DELAY=125` for the original speed (default for
-this design). `CONFIG_LED_BRIGHTNESS_PERCENT` defaults to 100 for this design,
-meaning no additional scaling of the exported RGB values. Start at a lower
-value (e.g. 25) if required by the external power supply, then increase as
-appropriate. The studio's preview brightness and diffuser are not encoded in
-the export. The actual LED appearance and timing still need hardware testing.
-
-## Offline design studio
-
-Open [tools/led_matrix_preview.html](tools/led_matrix_preview.html) locally
-in a browser. No server, network or installation is required.
-
-1. Choose a preset and **Frame bearbeiten**, or start with **Leeres Bild**.
-   **Vorlage als Sequenz** samples a preset at a chosen frame count and period.
-2. Paint pixels with the color picker, brush, eraser and undo.
-3. In the frame editor, add an empty frame, duplicate, reorder or delete frames.
-   Choose a frame in the dropdown and set its duration (20–60000 ms).
-4. Play/pause the sequence; editing is disabled during playback.
-5. Export JSON to keep an editable design; JSON v1 static images remain importable.
-6. Export **C-Sequenz (custom.h)** and replace `src/designs/custom.h` with it.
-7. Replace the active design in `prj.conf` with `CONFIG_LED_DESIGN_CUSTOM=y`.
-   Rebuild and flash. The included custom header is a one-pixel example.
-
-Exports use unscaled logical RGB in row-major, top-left order. Never reorder
-them to physical LED order; the firmware maps them once. Preview brightness
-and glow do not affect exported data. The custom firmware defaults to 25%
-brightness; lower as needed for your supply. A frame consumes 867 bytes of RGB
-data (plus a 4-byte duration), so 100 frames require about 85 KiB of flash
-assuming the standard three-byte LED RGB structure. The editor caps sequences
-at 256 frames. Playback loops; actual timing is limited by the LED transfer
-and scheduling. Preview motifs are not bit-identical to procedural firmware.
+Hardware settings stay in Devicetree and Kconfig. `prj.conf` enables logging,
+the SPI LED strip driver and the timer-based test random generator for
+the legacy snow effect.
 
 ## Connections
 
@@ -148,7 +125,7 @@ python -m pip install -r zephyr/scripts/requirements-base.txt
 west sdk install --version 1.0.1 --gnu-toolchains arm-zephyr-eabi
 ```
 
-See the configuration tables above for selecting and adjusting a design.
+Use the studio workflow above to activate a design before building.
 
 ## Flash and view logs
 
@@ -168,12 +145,21 @@ The firmware outputs are `build/led_ws2812/zephyr/zephyr.elf` and
 
 ## Scope and verification
 
-This revision keeps the existing overlay and the original Christmas tree with
-snow, adds selectable designs, and introduces an offline editor for frame
-sequences. The inactive motifs in the old main.c are available in the previous
-Git revision. Other boards are not ported. Physical timing, electrical
-compatibility and actual brightness/current draw require hardware verification.
-The new revision has not been built with the Zephyr SDK in this environment.
+This revision retains the existing overlay and legacy design implementations,
+adds direct studio export and a repository-backed design library. Other boards
+are not ported. Physical timing, electrical compatibility and actual
+brightness/current draw require hardware verification. The new revision has
+not been built with the Zephyr SDK in this environment.
+
+The studio logic can be checked without a browser using Node.js:
+
+```sh
+node tools/tests/test_studio.cjs
+```
+
+The test uses mocked DOM and filesystem handles and verifies the library
+round-trip, frame generation, brightness/period preservation, and separation
+of save and activate. It does not exercise browser permission dialogs.
 
 ## Previous revision: verified build
 

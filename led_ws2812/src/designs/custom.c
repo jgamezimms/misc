@@ -4,6 +4,22 @@
 #include <zephyr/sys/util.h>
 #include "custom.h"
 
+/* Older generated headers did not include dimensions or brightness. */
+#ifdef DESIGN_WIDTH
+BUILD_ASSERT(DESIGN_WIDTH == MATRIX_COLS && DESIGN_HEIGHT == MATRIX_ROWS,
+             "Design dimensions must match matrix");
+#endif
+#ifndef DESIGN_BRIGHTNESS_PERCENT
+#define DESIGN_BRIGHTNESS_PERCENT CONFIG_LED_BRIGHTNESS_PERCENT
+#endif
+BUILD_ASSERT(DESIGN_BRIGHTNESS_PERCENT >= 1 && DESIGN_BRIGHTNESS_PERCENT <= 100,
+             "Invalid design brightness");
+
+uint8_t design_brightness_percent(void)
+{
+	return DESIGN_BRIGHTNESS_PERCENT;
+}
+
 BUILD_ASSERT(ARRAY_SIZE(design_frames) > 0, "At least one custom frame is required");
 BUILD_ASSERT(ARRAY_SIZE(design_frames) == ARRAY_SIZE(design_frame_duration_ms),
              "One duration per frame is required");
