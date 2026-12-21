@@ -94,7 +94,27 @@ async function test() {
   const run = code => vm.runInContext(code, sandbox);
   run(script);
   assert.equal(run('currentDesign().frames.length'), 40);
+  const picker = sandbox.window.showDirectoryPicker;
+  delete sandbox.window.showDirectoryPicker;
+  run('syncLibraryUI()');
+  assert.equal(el('connectProject').disabled, true);
   await el('connectProject').onclick();
+  assert.match(el('connectionStatus').textContent, /nicht verfügbar/);
+  sandbox.window.showDirectoryPicker = async () => {throw Object.assign(new Error('Picker cancelled'), {name:'AbortError'});};
+  run('syncLibraryUI()');
+  await el('connectProject').onclick();
+  assert.match(el('connectionStatus').textContent, /AbortError/);
+  assert.equal(el('activateDesign').disabled, true);
+  sandbox.window.showDirectoryPicker = async () => {throw Object.assign(new Error('Blocked picker'), {name:'SecurityError'});};
+  await el('connectProject').onclick();
+  assert.match(el('connectionStatus').textContent, /SecurityError/);
+  sandbox.window.showDirectoryPicker = async () => new Directory('wrong-folder');
+  await el('connectProject').onclick();
+  assert.match(el('connectionStatus').textContent, /led_ws2812/);
+  assert.equal(el('activateDesign').disabled, true);
+  sandbox.window.showDirectoryPicker = picker;
+  await el('connectProject').onclick();
+  assert.match(el('connectionStatus').textContent, /Verbunden/);
   assert.equal(el('librarySelect').options.length, 6);
   assert.equal(el('activateDesign').disabled, false);
   // All migrated designs validate and round-trip with the current format.

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LED Matrix Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#111418;--panel:#1a1e24;--line:#323941;--muted:#a3aebc;--accent:#8de5c4;font-family:system-ui,-apple-system,sans-serif;color:#eef3f6;background:var(--bg)}*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:28px 20px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:0}p{color:var(--muted);line-height:1.5;margin:6px 0}small,.muted{color:var(--muted)}.tag{font:12px monospace;border:1px solid var(--line);padding:8px 10px;border-radius:20px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}h2{font-size:17px;margin:0 0 12px}.stage{background:#090b0e;border:1px solid #363b42;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:0}canvas#screen{width:100%;max-width:570px;height:auto;aspect-ratio:1;display:block;touch-action:none;border-radius:4px}.stagefoot,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stagefoot{margin-top:14px;font-size:13px}.controls{display:grid;gap:16px}.section+ .section{border-top:1px solid var(--line);padding-top:16px}.designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}button,select,input,textarea{font:inherit}textarea,input[type=number],input[type=text]{background:#14191f;color:#eef3f6;border:1px solid #414a55;border-radius:8px;padding:8px;max-width:100%;width:100%}textarea{resize:vertical}button,select{background:#252b33;color:#eef3f6;border:1px solid #414a55;border-radius:8px;padding:9px 11px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.active{border-color:var(--accent);background:#253a35}button.primary{background:var(--accent);color:#142821;font-weight:650;border-color:var(--accent)}.design{padding:7px;display:grid;gap:5px;text-align:center;min-width:0;font-size:11px}.design canvas{width:100%;height:auto;background:#0d0f12;border-radius:5px;image-rendering:pixelated}.field{display:grid;gap:5px;margin:10px 0}label{font-size:13px}input[type=range]{width:100%;accent-color:var(--accent)}input[type=color]{height:38px;width:50px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px}input[type=checkbox]{accent-color:var(--accent)}.buttons{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px}.swatches{display:flex;gap:6px;flex-wrap:wrap}.swatch{width:28px;height:28px;border-radius:6px;padding:0}.swatch[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}#status,#libraryStatus{min-height:20px;color:var(--accent);font-size:12px}.hidden{display:none!important}@media(max-width:720px){main{padding:16px 12px}.layout{grid-template-columns:1fr}.panel{padding:12px}.tag{font-size:10px}.designs{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:370px){.designs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{color-scheme:dark;--bg:#111418;--panel:#1a1e24;--line:#323941;--muted:#a3aebc;--accent:#8de5c4;font-family:system-ui,-apple-system,sans-serif;color:#eef3f6;background:var(--bg)}*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:28px 20px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:0}p{color:var(--muted);line-height:1.5;margin:6px 0}small,.muted{color:var(--muted)}.tag{font:12px monospace;border:1px solid var(--line);padding:8px 10px;border-radius:20px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}h2{font-size:17px;margin:0 0 12px}.stage{background:#090b0e;border:1px solid #363b42;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:0}canvas#screen{width:100%;max-width:570px;height:auto;aspect-ratio:1;display:block;touch-action:none;border-radius:4px}.stagefoot,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stagefoot{margin-top:14px;font-size:13px}.controls{display:grid;gap:16px}.section+ .section{border-top:1px solid var(--line);padding-top:16px}.designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}button,select,input,textarea{font:inherit}textarea,input[type=number],input[type=text]{background:#14191f;color:#eef3f6;border:1px solid #414a55;border-radius:8px;padding:8px;max-width:100%;width:100%}textarea{resize:vertical}button,select{background:#252b33;color:#eef3f6;border:1px solid #414a55;border-radius:8px;padding:9px 11px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button:disabled,select:disabled{opacity:.5;cursor:not-allowed}#connectionStatus[data-error="true"]{color:#ffb6a8}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.active{border-color:var(--accent);background:#253a35}button.primary{background:var(--accent);color:#142821;font-weight:650;border-color:var(--accent)}.design{padding:7px;display:grid;gap:5px;text-align:center;min-width:0;font-size:11px}.design canvas{width:100%;height:auto;background:#0d0f12;border-radius:5px;image-rendering:pixelated}.field{display:grid;gap:5px;margin:10px 0}label{font-size:13px}input[type=range]{width:100%;accent-color:var(--accent)}input[type=color]{height:38px;width:50px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px}input[type=checkbox]{accent-color:var(--accent)}.buttons{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px}.swatches{display:flex;gap:6px;flex-wrap:wrap}.swatch{width:28px;height:28px;border-radius:6px;padding:0}.swatch[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}#status,#libraryStatus,#connectionStatus{min-height:20px;color:var(--accent);font-size:12px}.hidden{display:none!important}@media(max-width:720px){main{padding:16px 12px}.layout{grid-template-columns:1fr}.panel{padding:12px}.tag{font-size:10px}.designs{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:370px){.designs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Viewport-sized workspace: only the settings pane scrolls. */
 html,body{height:100%;overflow:hidden}
@@ -66,6 +66,7 @@ main>.hint{flex:0 0 auto;margin:10px 0 0!important}
 <h2>Design-Bibliothek</h2>
 <div class="buttons"><button id="connectProject">Zephyr-App-Ordner öffnen</button><button id="refreshLibrary" disabled>↻ Aktualisieren</button></div>
 <p class="hint" id="projectPath">Wähle den Ordner led_ws2812, um Designs und Firmware direkt zu speichern.</p>
+<div id="connectionStatus" role="status" aria-live="polite"></div>
 <div class="field"><label for="librarySelect">Gespeicherte Designs (designs/)</label><select id="librarySelect" disabled><option value="">Kein Ordner geöffnet</option></select></div>
 <div class="buttons"><button id="openDesign" disabled>Design öffnen</button></div>
 <div class="field"><label for="designName">Designname</label><input id="designName" type="text" maxlength="80" value="Weihnachtsbaum"></div>
@@ -414,29 +415,50 @@ $('file').onchange=async()=>{
 // No server, no browser storage or repository credentials are required.
 let projectDir=null,libraryDir=null,headerDir=null,libraryBusy=false;
 function libraryStatus(message){$('libraryStatus').textContent=message}
+function connectionStatus(message,error=false){
+ $('connectionStatus').textContent=message;
+ $('connectionStatus').dataset.error=String(error);
+}
+function pickerAvailable(){
+ return typeof window.showDirectoryPicker==='function'&&window.isSecureContext!==false;
+}
+function connectionError(e){
+ const detail=e.name+': '+e.message;
+ if(e.name==='AbortError')return 'Ordnerauswahl abgebrochen oder Zugriff verweigert. Ordner erneut auswählen und Schreibzugriff erlauben. ('+detail+')';
+ if(e.name==='SecurityError')return 'Browser blockiert den Ordnerzugriff. HTML-Datei in einem eigenen Chromium-Tab öffnen oder lokal über http://localhost bereitstellen. ('+detail+')';
+ if(e.name==='NotAllowedError')return 'Schreibzugriff verweigert. Bitte Ordner erneut öffnen und Zugriff erlauben. ('+detail+')';
+ if(e.name==='NotFoundError'||e.name==='TypeMismatchError')return 'Nicht der erwartete Zephyr-App-Ordner. led_ws2812 mit CMakeLists.txt, prj.conf und src/designs/custom.c wählen. ('+detail+')';
+ return 'Fehler: '+detail;
+}
 function syncLibraryUI(){
- $('connectProject').disabled=libraryBusy||typeof window.showDirectoryPicker!=='function';
+ $('connectProject').disabled=libraryBusy||!pickerAvailable();
  for(const id of ['refreshLibrary','saveDesign','activateDesign','librarySelect'])$(id).disabled=libraryBusy||!projectDir;
  $('openDesign').disabled=libraryBusy||!projectDir||!$('librarySelect').value;
 }
-async function scanLibrary(preferred=$('librarySelect').value){
+async function scanLibrary(preferred=$('librarySelect').value,dir=libraryDir){
  const names=[];
- for await(const [name,handle] of libraryDir.entries())if(handle.kind==='file'&&/\.json$/i.test(name))names.push(name);
+ for await(const [name,handle] of dir.entries())if(handle.kind==='file'&&/\.json$/i.test(name))names.push(name);
  names.sort((a,b)=>a.localeCompare(b));
  $('librarySelect').replaceChildren(new Option(names.length?'Design auswählen…':'Keine gespeicherten Designs',''),...names.map(n=>new Option(n,n)));
  if(names.includes(preferred))$('librarySelect').value=preferred;
  return names.length;
 }
-async function libraryAction(action){
+async function libraryAction(action,onError=e=>libraryStatus('Fehler: '+e.message)){
  if(libraryBusy)return;
  libraryBusy=true;syncLibraryUI();
  try{await action();}
- catch(e){if(e.name!=='AbortError')libraryStatus('Fehler: '+e.message);}
+ catch(e){onError(e);}
  finally{libraryBusy=false;syncLibraryUI();}
 }
 async function connectProject(){
+ if(!pickerAvailable()){
+  connectionStatus('Direkter Ordnerzugriff nicht verfügbar. HTML-Datei in Chromium öffnen oder localhost verwenden.',true);
+  return;
+ }
  await libraryAction(async()=>{
-  const root=await window.showDirectoryPicker({mode:'readwrite'});
+  connectionStatus('Ordnerauswahl wird geöffnet…');
+  const root=await window.showDirectoryPicker({mode:'readwrite',id:'led-matrix-project'});
+  connectionStatus('Prüfe Ordner: '+root.name+'…');
   const cmake=await (await root.getFileHandle('CMakeLists.txt')).getFile();
   if(!/project\s*\(\s*led_ws2812\s*\)/.test(await cmake.text()))throw Error('Bitte den Zephyr-App-Ordner led_ws2812 wählen.');
   const src=await root.getDirectoryHandle('src');
@@ -445,11 +467,12 @@ async function connectProject(){
   const config=await (await root.getFileHandle('prj.conf')).getFile();
   if(!/^\s*CONFIG_LED_DESIGN_CUSTOM=y\s*$/m.test(await config.text()))throw Error('Die App muss CONFIG_LED_DESIGN_CUSTOM=y verwenden. Bitte die aktualisierte Branch-Version öffnen.');
   const lib=await root.getDirectoryHandle('designs',{create:true});
+  const count=await scanLibrary('',lib);
   projectDir=root;headerDir=headers;libraryDir=lib;
   $('projectPath').textContent=root.name+'/designs/ · '+root.name+'/src/designs/custom.h';
-  const count=await scanLibrary('');
-  libraryStatus(count+' Designs gefunden.');
- });
+  connectionStatus('Verbunden · '+count+' Designs gefunden.');
+  libraryStatus('');
+ },e=>connectionStatus(connectionError(e)+(projectDir?' Vorheriger Ordner bleibt verbunden.':''),true));
 }
 async function writeFile(dir,name,content){
  const handle=await dir.getFileHandle(name,{create:true});
@@ -486,7 +509,7 @@ $('activateDesign').onclick=()=>libraryAction(async()=>{
  await writeFile(headerDir,'custom.h',generateHeader(d));
  libraryStatus('Aktiviert: '+d.name+' · '+d.frames.length+' Frames · '+(d.frames.length*(N*3+4)/1024).toFixed(1)+' KiB Frame-Daten. Jetzt bauen und flashen.');
 });
-if(typeof window.showDirectoryPicker!=='function')libraryStatus('Direkter Ordnerzugriff wird in diesem Browser nicht unterstützt. JSON- und C-Datei-Downloads bleiben verfügbar.');
+if(!pickerAvailable())connectionStatus('Direkter Ordnerzugriff wird hier nicht unterstützt. In Chromium als eigenen Tab öffnen (ggf. via localhost). JSON- und C-Datei-Downloads bleiben verfügbar.',true);
 syncLibraryUI();
 updateUI();requestAnimationFrame(tick);
 </script></body></html>
