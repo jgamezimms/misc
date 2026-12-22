@@ -113,6 +113,90 @@ function tree(p,t){
  for(let y=15;y<17;y++)for(let x=0;x<W;x++)set(p,x,y,mul(C.snow,.45+.25*hash(x+y*W)+.25*(.5+.5*Math.sin(t*2+x*.8))));
  flakes(p,t,9);
 }
+const BREEZE_FRAMES=96, BREEZE_MS=80;
+const BREEZE_GUSTS=[
+ // Start (s), row, speed (LEDs/s), amplitude, phase, brightness.
+ [.28,3,11,.83,0,1], [.55,5,12,.69,.15,.65], [.82,1,11,.62,-.8,.72],
+ [1.22,8,13,.85,-.7,.78], [3.92,4,10,.89,2,.8], [4.18,7,11,.75,2,.65],
+ [4.35,2,11,.63,1,.65]
+];
+// Settle the damped spring over several cycles so playback and random access
+// (including scrolling-text backgrounds) agree at the loop boundary.
+function breezeSway(){
+ const dt=BREEZE_MS/1000,steps=12,cycle=BREEZE_FRAMES*dt;
+ const offsets=[];
+ let sway=0,velocity=0;
+ for(let n=0;n<6*BREEZE_FRAMES;n++){
+  for(let j=0;j<steps;j++){
+   const t=(n%BREEZE_FRAMES+j/steps)*dt;
+   const pulse=(center,width)=>Math.exp(-.5*((t-center)/width)**2);
+   const target=1.61*pulse(1.34,.32)+.64*pulse(2.17,.23)+.97*pulse(5,.35)+.12*Math.sin(TAU*t/cycle*3);
+   velocity+=(21*(target-sway)-3.65*velocity)*dt/steps;
+   sway+=velocity*dt/steps;
+  }
+  offsets[n%BREEZE_FRAMES]=sway;
+ }
+ return offsets;
+}
+const BREEZE_SWAY=breezeSway();
+
+function breezeFir(theta){
+ const p=empty(),glow=a=>(.5+.5*Math.cos(a))**3;
+ const star=mul([255,206,64],.65+.35*glow(2*theta));
+ for(const [x,y] of [[8,0],[7,1],[9,1],[8,2]])set(p,x,y,star);
+ set(p,8,1,[255,249,191]);
+ const radii=[0,0,0,1,2,3,4,2,3,4,5,3,4,5,6];
+ for(let y=3;y<=14;y++){
+  const r=radii[y],green=[6,10,14].includes(y)?[0,82,44]:[0,142,67];
+  for(let x=-r;x<=r;x++)set(p,8+x,y,Math.abs(x)===r?[0,191,100]:green);
+ }
+ const bulbs=[[6,4],[7,5],[8,5],[9,5],[10,6],[11,8],[10,8],[9,9],[8,9],[7,9],
+              [6,10],[4,12],[5,12],[6,13],[7,13],[8,13],[9,13],[10,13],[11,14],[12,14]];
+ bulbs.forEach(([x,y],i)=>{
+  const b=glow(theta*2-i*.61);
+  set(p,x,y,rgb(165+90*b,83+145*b,10+113*b));
+ });
+ const balls=[[10,4],[5,6],[7,8],[12,10],[9,11],[4,14],[12,12]];
+ balls.forEach(([x,y],i)=>set(p,x,y,mul([255,28,30],.75+.25*glow(theta*3+i*1.6))));
+ rect(p,7,15,3,1,[138,58,18]);set(p,8,15,[189,88,31]);
+ rect(p,7,16,3,1,[105,44,16]);set(p,8,16,[142,61,24]);
+ return p;
+}
+
+function winterBreeze(p,t){
+ const n=Math.floor(t*1000/BREEZE_MS+1e-9)%BREEZE_FRAMES;
+ const seconds=n*BREEZE_MS/1000;
+ for(const [start,row,speed,amp,phase,light] of BREEZE_GUSTS){
+  const head=(seconds-start)*speed;
+  for(let x=0;x<W;x++){
+   const along=head-x;
+   if(along<0||along>6)continue;
+   const y=row+amp*Math.sin(x*.48+phase),k=Math.floor(y);
+   const intensity=Math.sin(Math.PI*(along/6)**.64)**1.3*light;
+   for(let j=k;j<=k+1;j++){
+    const f=intensity*(1-Math.abs(j-y));
+    if(f>.08)set(p,x,j,mul([68,151,195],f));
+   }
+  }
+ }
+ // Bend the crown most, with a slight lag in the branches and a fixed trunk.
+ const fir=breezeFir(TAU*n/BREEZE_FRAMES);
+ const sway=BREEZE_SWAY[n],previous=BREEZE_SWAY[(n+BREEZE_FRAMES-1)%BREEZE_FRAMES];
+ for(let y=0;y<H;y++){
+  const h=clamp((15-y)/13,0,1);
+  const dx=sway*h**1.55+(y>=3?(previous-sway)*.42*h:0);
+  const shift=Math.floor(dx),fraction=dx-shift;
+  const blend=fraction*fraction*(3-2*fraction);
+  const sample=x=>x<0||x>=W?C.off:fir[y*W+x];
+  for(let x=0;x<W;x++){
+   const a=sample(x-shift),b=sample(x-shift-1),bg=p[y*W+x];
+   // Let the wind show through wherever the shifted tree is transparent.
+   const left=a.some(Boolean)?a:bg,right=b.some(Boolean)?b:bg;
+   p[y*W+x]=rgb(...left.map((v,i)=>v*(1-blend)+right[i]*blend));
+  }
+ }
+}
+
 function candles(p,t){let count=1+Math.floor(t/5)%4;for(let i=0;i<4;i++){let x=2+4*i;rect(p,x,8,2,6,i<count?[140,15,32]:[55,9,15]);rect(p,x,8,2,1,i<count?[250,55,65]:[85,17,20]);set(p,x,7,[60,35,15]);if(i<count){let f=.78+.22*hash(Math.floor(t*9)+i*43);set(p,x,6,mul([255,100,10],f));set(p,x,5,mul(C.gold,f));set(p,x+Math.floor(hash(Math.floor(t*4)+i)*2),4,mul([255,200,30],f));}}for(let x=1;x<16;x++){set(p,x,14,C.darkGreen);if(x%2===0)set(p,x,15,C.green);if(x%4===0)set(p,x,14,C.red)}}
 function snowman(p,t){for(let y=0;y<H;y++)for(let x=0;x<W;x++){let head=(x-8)**2+(y-5)**2<=8,body=(x-8)**2+(y-11)**2<=16;if(head||body)set(p,x,y,C.snow)}rect(p,5,2,7,1,[55,75,120]);rect(p,6,0,5,2,[70,90,135]);set(p,7,4,C.off);set(p,9,4,C.off);set(p,8,5,[255,100,10]);rect(p,5,7,7,1,C.red);rect(p,10,8,1,2,C.red);[10,12,14].forEach(y=>set(p,8,y,[35,45,65]));for(let x=0;x<W;x++)set(p,x,16,mul(C.snow,.45));flakes(p,t,16)}
 function star(p,t){const shape=['.......Y.........','.......Y.........','......YYY........','......YYY........','.....YYYYY.......','.YYYYYYYYYYYYY...','..YYYYYYYYYYY....','...YYYYYYYYY.....','....YYYYYYY......','....YYYYYYY......','...YYYYYYYYY.....','...YYYYYYYYY.....','...YYY...YYY.....','..YY.......YY....','..Y.........Y....'];shape.forEach((s,y)=>[...s].forEach((a,x)=>{if(a==='Y')set(p,x+1,y+1,mul(C.gold,.57+.43*(.5+.5*Math.sin(t*3-Math.hypot(x-7,y-7)*.7))))}));flakes(p,t,8)}
@@ -131,7 +215,6 @@ const BM_CP1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,7
 function bmGlyph(c){const id=c.codePointAt(0);return BM_METRICS[BM_CP1252[id]??id]}
 function bmPixel(x,y){const i=y*120+x;return (BM_ATLAS[i>>3]>>(7-(i&7)))&1}
 function textHeight(){return $('textScale').value==='bmfont'?16:7*(Number($('textScale').value)||1)}
-const TEXT_INDEX=8;
 let capturedTextImage=null, importedTextImage=null;
 function textSettings(){
  const bm=$('textScale').value==='bmfont',scale=Number($('textScale').value)||1,height=textHeight();
@@ -159,7 +242,7 @@ function getTextImage(s,step){
  else if(s.image&&s.image.startsWith('preset:')){
   const index=Number(s.image.slice(7));
   if(Number.isInteger(index)&&index>=0&&index<TEXT_INDEX){
-   source=drawFrame(index,s.animateImage?step/s.rate:(index===1?16:1));
+   source=drawFrame(index,s.animateImage?step/s.rate:(DESIGNS[index].previewTime??1));
   }
  }
  return source?source.map(c=>mul(c,s.imageLevel)):null;
@@ -192,7 +275,19 @@ function drawTextGlyphs(p,s,step){
 }
 function scrollText(p,t){const s=textSettings();drawTextStep(p,s,Math.floor(t*s.rate));}
 function textThumb(p){drawTextStep(p,{chars:['T','X','T'],scale:1,top:5,width:17,cycle:34,glyphWidth:5,stride:6,fg:C.gold,bg:C.off,right:false},17);}
-const DESIGNS=[{name:'Weihnachtsbaum',desc:'Grüne Zweige, goldene Lichter, bunte Kugeln und fallender Schnee – nach deinem Foto.',draw:tree},{name:'Adventskerzen',desc:'Vier Kerzen mit flackernden Flammen; alle fünf Sekunden kommt eine hinzu.',draw:candles},{name:'Schneemann',desc:'Schneemann mit rotem Schal und Schneefall.',draw:snowman},{name:'Stern',desc:'Goldener, pulsierender Stern vor einzelnen Schneeflocken.',draw:star},{name:'Polarlicht',desc:'Langsam wandernde grüne und violette Lichtbänder.',draw:aurora},{name:'Kaminfeuer',desc:'Flackernde rote und gelbe Flammen.',draw:fire},{name:'Silvester 2027',desc:'Goldene Jahreszahl mit farbigem Funkeln.',draw:year},{name:'Herz',desc:'Sanft pulsierendes rotes Pixelherz.',draw:heart},{name:'Lauftext',desc:'Eigener Text läuft pixelweise über die Matrix. DejaVu Sans aus deiner BMFont-Datei oder die Pixel-Schrift. Kombinierbar mit statischen und animierten Hintergrundbildern.',draw:scrollText}];
+const DESIGNS=[
+ {name:'Weihnachtsbaum',desc:'Grüne Zweige, goldene Lichter, bunte Kugeln und fallender Schnee – nach deinem Foto.',draw:tree},
+ {name:'Adventskerzen',desc:'Vier Kerzen mit flackernden Flammen; alle fünf Sekunden kommt eine hinzu.',draw:candles,frameCount:200,previewTime:16},
+ {name:'Schneemann',desc:'Schneemann mit rotem Schal und Schneefall.',draw:snowman},
+ {name:'Stern',desc:'Goldener, pulsierender Stern vor einzelnen Schneeflocken.',draw:star},
+ {name:'Polarlicht',desc:'Langsam wandernde grüne und violette Lichtbänder.',draw:aurora},
+ {name:'Kaminfeuer',desc:'Flackernde rote und gelbe Flammen.',draw:fire},
+ {name:'Silvester 2027',desc:'Goldene Jahreszahl mit farbigem Funkeln.',draw:year},
+ {name:'Herz',desc:'Sanft pulsierendes rotes Pixelherz.',draw:heart},
+ {name:'Winter Breeze',desc:'Eine Tanne mit wandernden goldenen Lichtern und einem leuchtenden Stern wiegt sich im Wind.',draw:winterBreeze,frameCount:BREEZE_FRAMES,periodMs:BREEZE_MS},
+ {name:'Lauftext',desc:'Eigener Text läuft pixelweise über die Matrix. DejaVu Sans aus deiner BMFont-Datei oder die Pixel-Schrift. Kombinierbar mit statischen und animierten Hintergrundbildern.',draw:scrollText}
+];
+const TEXT_INDEX=DESIGNS.findIndex(d=>d.draw===scrollText);
 const $=id=>document.getElementById(id),screen=$('screen'),ctx=screen.getContext('2d');let customName="Eigenes Design", selected=0,time=0,playing=true,last=performance.now(),frame=empty(),custom=null,frames=[],activeFrame=0,frameElapsed=0,history=[],drawing=false,brushOff=false,dirty=true,lastPaint=null;
 function drawFrame(index,t){let p=empty();DESIGNS[index].draw(p,t);return p}
 function render(p){let b=+$('brightness').value/100,g=+$('glow').value/100,step=screen.width/W;ctx.fillStyle=g>0?`rgb(${Math.round(9+g*35)},${Math.round(11+g*34)},${Math.round(15+g*31)})`:'#0b0e12';ctx.fillRect(0,0,screen.width,screen.height);
@@ -210,7 +305,23 @@ function tick(now){
  if(dirty)refresh();requestAnimationFrame(tick)
 }
 function updateUI(){let isCustom=selected<0;$('name').textContent=isCustom?customName:DESIGNS[selected].name;$('type').textContent=isCustom?(frames.length+' Frame(s)'):'Animation';$('desc').textContent=isCustom?'Klicken oder ziehen, um einzelne LEDs zu bearbeiten.':DESIGNS[selected].desc;$('editor').classList.toggle('hidden',!isCustom);$('presetExportSettings').classList.toggle('hidden',isCustom||selected===TEXT_INDEX);$('textControls').classList.toggle('hidden',selected!==TEXT_INDEX);if(selected===TEXT_INDEX)updateTextInfo();else{$('exportC').disabled=false;$('exportJSON').disabled=false;}$('play').disabled=false;$('restart').disabled=false;$('resumeCustom').disabled=!frames.length;$('sample').disabled=isCustom;$('edit').disabled=isCustom;$('captureBackground').disabled=selected===TEXT_INDEX;syncFrames();$('play').textContent=playing?'⏸ Pause':'▶ Start';screen.style.cursor=isCustom&&!playing?'crosshair':'default';document.querySelectorAll('.design').forEach((e,i)=>{e.classList.toggle('active',i===selected);e.setAttribute('aria-pressed',String(i===selected))});dirty=true;refresh()}
-DESIGNS.forEach((d,i)=>{let button=document.createElement('button');button.className='design';let canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;let c=canvas.getContext('2d');(i===TEXT_INDEX?(()=>{let p=empty();textThumb(p);return p})():drawFrame(i,i===1?16:1)).forEach((v,j)=>{c.fillStyle=`rgb(${v.join(',')})`;c.fillRect(j%W,Math.floor(j/W),1,1)});let label=document.createElement('span');label.textContent=d.name;button.append(canvas,label);button.onclick=()=>{selected=i;time=0;playing=true;$('designName').value=d.name;$('presetCount').value=i===1?'200':'40';updateUI()};$('designs').append(button)});
+DESIGNS.forEach((d,i)=>{
+ const button=document.createElement('button');button.className='design';
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const c=canvas.getContext('2d');
+ const pixels=i===TEXT_INDEX?empty():drawFrame(i,d.previewTime??1);
+ if(i===TEXT_INDEX)textThumb(pixels);
+ pixels.forEach((v,j)=>{c.fillStyle='rgb('+v.join(',')+')';c.fillRect(j%W,Math.floor(j/W),1,1)});
+ const label=document.createElement('span');label.textContent=d.name;button.append(canvas,label);
+ button.onclick=()=>{
+  selected=i;time=0;playing=true;
+  $('designName').value=d.name;
+  $('presetCount').value=String(d.frameCount??40);
+  $('presetPeriod').value=String(d.periodMs??100);
+  updateUI();
+ };
+ $('designs').append(button);
+});
 $('play').onclick=()=>{playing=!playing;frameElapsed=0;updateUI()};$('restart').onclick=()=>{time=0;frameElapsed=0;if(selected<0)selectFrame(0);updateUI()};['brightness','glow','speed','grid'].forEach(id=>$(id).oninput=()=>{$('bval').textContent=$('brightness').value+' %';$('gval').textContent=$('glow').value+' %';$('sval').textContent=Number($('speed').value).toFixed(2).replace(/0$/,'')+' ×';if(selected===TEXT_INDEX)updateTextInfo();dirty=true});
 const clone=p=>p.map(c=>c.slice());
 const MAX_FRAMES=512;

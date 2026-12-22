@@ -30,10 +30,11 @@ C-header download buttons under **Export / Import**; copy the downloaded
 `custom.h` to `src/designs/custom.h` manually. No config edits are needed.
 
 The [design library](designs/) contains previous designs in the existing
-JSON v2 frame format. JSON v1 static images remain importable. Presets can
-be exported directly as sampled animations (default 40 frames, 200 for
-Advent candles, 100 ms per frame). The count and duration can be adjusted
-in the studio; sampling starts at animation time zero. Scrolling text is
+JSON v2 frame format. JSON v1 static images remain importable. Most presets
+export 40 frames at 100 ms each by default. Advent candles use 200 frames
+at 100 ms. **Winter Breeze** uses 96 frames at 80 ms for a full 7.68-second
+loop at 1× speed. You can adjust the frame count and duration in the
+studio. Sampling starts at animation time zero. Scrolling text is
 exported as one full cycle, including its selected background. All designs
 loop. When saving or exporting, the speed control is baked into the frame
 durations (rounded to milliseconds, minimum 20 ms); imported sequences

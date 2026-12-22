@@ -94,6 +94,28 @@ async function test() {
   const run = code => vm.runInContext(code, sandbox);
   run(script);
   assert.equal(run('currentDesign().frames.length'), 40);
+  const choosePreset = name => {
+    const index = run(`DESIGNS.findIndex(d => d.name === ${JSON.stringify(name)})`);
+    assert.ok(index >= 0, `Missing preset: ${name}`);
+    el('designs').options[index].onclick();
+  };
+  choosePreset('Winter Breeze');
+  const breeze = run('currentDesign()');
+  assert.equal(breeze.name, 'Winter Breeze');
+  assert.equal(breeze.frames.length, 96);
+  assert.ok(breeze.frames.every(f => f.duration_ms === 80));
+  assert.deepEqual(run('drawFrame(selected, 7.68)'), breeze.frames[0].pixels);
+  // The star moves to the right in the first gust, while the trunk stays put.
+  const starTip = frame => frame.pixels.slice(0, 17).findIndex(([r]) => r > 128);
+  assert.equal(starTip(breeze.frames[0]), 8);
+  assert.equal(starTip(breeze.frames[19]), 10);
+  assert.deepEqual(breeze.frames[19].pixels.slice(15 * 17), breeze.frames[0].pixels.slice(15 * 17));
+  assert.ok(el('textImage').options.some(option => option.text === 'Winter Breeze'));
+  choosePreset('Adventskerzen');
+  assert.equal(el('presetCount').value, '200');
+  assert.equal(el('presetPeriod').value, '100');
+  choosePreset('Weihnachtsbaum');
+  assert.equal(el('presetCount').value, '40');
   const picker = sandbox.window.showDirectoryPicker;
   delete sandbox.window.showDirectoryPicker;
   run('syncLibraryUI()');
