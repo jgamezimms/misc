@@ -4,21 +4,83 @@ Standalone application for **upstream Zephyr v4.4.0**, targeting
 `xiao_nrf54l15/nrf54l15/cpuapp`. The board definition is included in that Zephyr
 release; no external board package or nRF Connect SDK is required.
 
-## Animation
+## Design workflow
 
-The 17 x 17 serpentine matrix displays the original decorated Christmas tree:
+Open [tools/led_matrix_preview.html](tools/led_matrix_preview.html) locally.
+No server, network or installation is required.
 
-- A green tree with yellow highlights, red/blue decorations, a yellow star,
-  a brown trunk and white ground is displayed.
-- Snow falls over the image, advancing one row per update (100 ms by default).
-- The white/green tree variant, year images and moving-pixel test remain
-  commented out in `src/main.c` for reference. Advent candles were not present
-  in the supplied source.
+1. Choose a preset, edit pixels, create scrolling text or open a JSON design.
+2. In **Design-Bibliothek**, click **Zephyr-App-Ordner öffnen** and select
+   the `led_ws2812` application directory (not the repository root).
+   Grant write permission when the browser asks. The studio scans `designs/`
+   for JSON files. Select one and click **Design öffnen** to load it.
+3. Enter a name, set the firmware LED brightness and optionally click
+   **In Bibliothek speichern**. This saves an editable JSON file in
+   `designs/` (existing files require confirmation before overwrite).
+4. Click **Für Zephyr aktivieren**. This generates and writes
+   `src/designs/custom.h` from the current design. Saving a library design
+   and activating it are independent operations.
+5. Run the normal build and flash commands below. No source or Kconfig
+   editing is needed between designs.
 
-`MATRIX_ROWS`, `MATRIX_COLS`, the image arrays and the overlay's `chain-length`
-describe the same fixed **289-pixel** matrix. A build assertion catches a
-mismatch between the chain length and matrix dimensions. The current wiring
-orientation is `E_UP_BOTTOM`.
+The direct folder workflow uses the browser's File System Access API
+(e.g. Chromium). Connect the folder again after reopening the page.
+If folder access is unsupported or permission is denied, use the JSON and
+C-header download buttons under **Export / Import**; copy the downloaded
+`custom.h` to `src/designs/custom.h` manually. No config edits are needed.
+
+The [design library](designs/) contains previous designs in the existing
+JSON v2 frame format. JSON v1 static images remain importable. Most presets
+export 40 frames at 100 ms each by default. Advent candles use 200 frames
+at 100 ms. **Winter Breeze** uses 96 frames at 80 ms for a full 7.68-second
+loop at 1× speed. You can adjust the frame count and duration in the
+studio. Sampling starts at animation time zero. Scrolling text is
+exported as one full cycle, including its selected background. All designs
+loop. When saving or exporting, the speed control is baked into the frame
+durations (rounded to milliseconds, minimum 20 ms); imported sequences
+start at 1× speed. Text and animated presets are saved as frame sequences,
+not as their original text/animation parameters.
+
+The editor supports up to 512 frames to accommodate the existing 344-frame
+Manami design. A frame consumes 867 bytes of RGB data plus 4 bytes for
+duration, assuming a three-byte LED RGB structure. The 512-frame limit
+therefore represents about 436 KiB of frame data before other firmware
+overhead; actual usage is reported by the Zephyr build. Preview brightness
+and diffuser settings do not affect exported data. **LED-Helligkeit
+(Firmware)** controls the output scale and defaults to 25%; this is not
+a calibrated current limiter. Actual timing is limited by the LED transfer
+and scheduling. Preview motifs are not bit-identical to procedural firmware.
+
+## Firmware and configuration
+
+The checked-in `prj.conf` selects `CONFIG_LED_DESIGN_CUSTOM=y` by default.
+The existing generic frame player reads `src/designs/custom.h`; the
+checked-in header is the previous 120-frame custom sequence. The library
+is not linked into firmware. Only the active header contributes frame data.
+The main loop maps logical top-left row-major RGB to the physical serpentine
+wiring and applies output brightness once.
+
+| Symbol | Default | Description |
+| --- | --- | --- |
+| `CONFIG_LED_DESIGN_CUSTOM` | y | Generic frame sequence player. Leave selected for studio exports. |
+| `CONFIG_LED_BRIGHTNESS_PERCENT` | 25 for custom, otherwise 100 | Legacy brightness fallback when the header has no brightness field; also used by procedural designs. |
+| `CONFIG_LED_MATRIX_BOTTOM_FIRST` | y | Original bottom-left first row, serpentine. Set n for top-left first row. |
+| `CONFIG_SAMPLE_LED_UPDATE_DELAY` | 125 for Feliz Navidad, otherwise 100 | Built-in frame period in ms (1–10000); custom sequences use their own durations. |
+| `CONFIG_LED_ADVENT_CANDLES_COUNT` | 4 | Number of lit candles (1–4), only for the legacy Advent design. |
+
+The old procedural C implementations and optional Kconfig design choices
+(Christmas tree, Advent candles, Snowman, Star, Aurora, Fire, New Year,
+Heart, and Feliz Navidad) are retained for manual development. Switching
+to one of those legacy implementations requires changing the Kconfig
+choice; this is not necessary for the new studio workflow. The legacy
+Feliz Navidad renderer reconstructs 114 frames losslessly from a palette,
+background, and text mask; the corresponding editable library sequence
+has been reconstructed and checked against its original RGB checksum
+`0x34708030`.
+
+Hardware settings stay in Devicetree and Kconfig. `prj.conf` enables logging,
+the SPI LED strip driver and the timer-based test random generator for
+the legacy snow effect.
 
 ## Connections
 
@@ -64,10 +126,7 @@ python -m pip install -r zephyr/scripts/requirements-base.txt
 west sdk install --version 1.0.1 --gnu-toolchains arm-zephyr-eabi
 ```
 
-The update period is configurable through
-`CONFIG_SAMPLE_LED_UPDATE_DELAY` (milliseconds). Random numbers are only used
-for decoration; `CONFIG_TEST_RANDOM_GENERATOR=y` retains the original app's
-allowance for a non-cryptographic, timer-based generator.
+Use the studio workflow above to activate a design before building.
 
 ## Flash and view logs
 
@@ -85,17 +144,25 @@ the XIAO nRF52840 UF2 copy procedure.
 The firmware outputs are `build/led_ws2812/zephyr/zephyr.elf` and
 `build/led_ws2812/zephyr/zephyr.hex` within the `misc` checkout.
 
-## Scope
+## Scope and verification
 
-This import retains the original C source, including its inactive motifs, and
-adds configuration for the XIAO nRF54L15. Unrelated sample board overlays and
-editor caches from the original ZIP are not included. Other board targets have
-not been ported here.
+This revision retains the existing overlay and legacy design implementations,
+adds direct studio export and a repository-backed design library. Other boards
+are not ported. Physical timing, electrical compatibility and actual
+brightness/current draw require hardware verification. The new revision has
+not been built with the Zephyr SDK in this environment.
 
-Build verification does not validate the electrical signal, LED timing, matrix
-orientation or flashing on physical hardware.
+The studio logic can be checked without a browser using Node.js:
 
-## Verified build
+```sh
+node tools/tests/test_studio.cjs
+```
+
+The test uses mocked DOM and filesystem handles and verifies the library
+round-trip, frame generation, brightness/period preservation, and separation
+of save and activate. It does not exercise browser permission dialogs.
+
+## Previous revision: verified build
 
 - Zephyr: `v4.4.0` (`4f50f0ba8905f27b2f60123d0ee0934fda6fe134`).
 - Board: `xiao_nrf54l15/nrf54l15/cpuapp`.
