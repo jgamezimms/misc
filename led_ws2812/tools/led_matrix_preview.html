@@ -275,6 +275,69 @@ function drawTextGlyphs(p,s,step){
 }
 function scrollText(p,t){const s=textSettings();drawTextStep(p,s,Math.floor(t*s.rate));}
 function textThumb(p){drawTextStep(p,{chars:['T','X','T'],scale:1,top:5,width:17,cycle:34,glyphWidth:5,stride:6,fg:C.gold,bg:C.off,right:false},17);}
+// A2.4d. Seed once so preview, timeline scrubbing and firmware export agree.
+const FW_COLORS=[[54,122,255],[255,195,72],[255,80,158],[54,255,172],[175,101,255],[255,98,61],[51,234,255]];
+const FW_WHITE=[255,250,255];
+const FW_SHAPES=[
+ [[0,0]],
+ [[0,-1],[0,1],[-1,0],[1,0]],
+ [[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]],
+ [[0,-3],[-2,-2],[0,-2],[2,-2],[-3,0],[-2,0],[2,0],[3,0],[-2,2],[0,2],[2,2],[0,3]],
+ [[0,-3],[-2,-2],[2,-2],[-3,0],[3,0],[-2,2],[2,2],[0,3]]
+];
+const FW_YEAR=['110001001100111','001010100010001','010010100100010','100010101000010','111001001110010'];
+function fireworkSchedule(){
+ let seed=2027;
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const pick=items=>items[Math.floor(random()*items.length)];
+ const events=[];
+ for(let n=0;n<Math.round(30/.7);n++){
+  let x,y;
+  do{
+   x=3+Math.floor(random()*11);
+   y=pick([3,4,5,11,12,13]);
+  }while(n&&Math.hypot(x-events[n-1].x,y-events[n-1].y)<6);
+  events.push({x,y,start:n*.7-2.3*.18,color:pick(FW_COLORS)});
+ }
+ return events;
+}
+const FW_EVENTS=fireworkSchedule();
+function fireworks2027(p,seconds){
+ const t=seconds%30, age=Math.round((t%10-5)*1e6)/1e6;
+ const cy=Math.floor(t/10)%2?11:5;
+ const dot=(x,y,color,a)=>{if(a>0)set(p,Math.round(x),Math.round(y),mul(color,a))};
+ // Clear the background before the flash and bring it back after the fade.
+ const level=age<-.18?clamp((-.18-age)/.2,0,1):clamp((age-2.05)/.2,0,1);
+ if(level>0)for(const e of FW_EVENTS){
+  const d=(t-e.start+30)%30;
+  if(d>=1.35)continue;
+  const frame=Math.min(4,Math.floor(d/.18));
+  const alpha=level*Math.min(1,(1.35-d)/.45);
+  for(const [x,y] of FW_SHAPES[frame])dot(e.x+x,e.y+y,e.color,alpha);
+  if(frame<3)dot(e.x,e.y,FW_WHITE,level);
+ }
+ if(age>=-.18&&age<-.04){
+  const flash=Math.min(1,(-age-.04)/.09);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)
+   dot(x,y,FW_WHITE,flash*Math.min(1,1.7-Math.hypot(x-8,y-cy)*.36));
+ }
+ if(age>=0&&age<2.05){
+  // Start at radius 2. Freeze geometry at 750 ms, hold 300 ms, fade for 1 s.
+  const progress=Math.min(1,age/.75),ease=1-(1-progress)**2;
+  const fade=Math.min(1,2.05-age);
+  for(let j=0;j<24;j++){
+   const angle=j*Math.PI/12,radius=2+((j%2?7:10)-2)*ease;
+   for(let trail=2;trail>=0;trail--){
+    if(ease<.17*trail)continue;
+    const r=radius-trail;
+    dot(8+r*Math.cos(angle),cy+r*Math.sin(angle)+progress*progress*.55,
+        FW_COLORS[j%FW_COLORS.length],fade*(1-.32*trail));
+   }
+  }
+ }
+ const ink=[[255,56,56],[71,255,120],[255,229,61]][Math.floor(t/2)%3];
+ FW_YEAR.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')set(p,x+1,y+6,ink)}));
+}
 const DESIGNS=[
  {name:'Weihnachtsbaum',desc:'Grüne Zweige, goldene Lichter, bunte Kugeln und fallender Schnee – nach deinem Foto.',draw:tree},
  {name:'Adventskerzen',desc:'Vier Kerzen mit flackernden Flammen; alle fünf Sekunden kommt eine hinzu.',draw:candles,frameCount:200,previewTime:16},
@@ -285,6 +348,7 @@ const DESIGNS=[
  {name:'Silvester 2027',desc:'Goldene Jahreszahl mit farbigem Funkeln.',draw:year},
  {name:'Herz',desc:'Sanft pulsierendes rotes Pixelherz.',draw:heart},
  {name:'Winter Breeze',desc:'Eine Tanne mit wandernden goldenen Lichtern und einem leuchtenden Stern wiegt sich im Wind.',draw:winterBreeze,frameCount:BREEZE_FRAMES,periodMs:BREEZE_MS},
+ {name:'Fireworks 2027',desc:'Bunte Feuerwerke mit wechselnder Jahresfarbe und einem großen, langsam verblassenden Feuerwerk alle zehn Sekunden.',draw:fireworks2027,frameCount:500,periodMs:60,previewTime:5.8},
  {name:'Lauftext',desc:'Eigener Text läuft pixelweise über die Matrix. DejaVu Sans aus deiner BMFont-Datei oder die Pixel-Schrift. Kombinierbar mit statischen und animierten Hintergrundbildern.',draw:scrollText}
 ];
 const TEXT_INDEX=DESIGNS.findIndex(d=>d.draw===scrollText);

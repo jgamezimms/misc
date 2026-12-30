@@ -111,6 +111,24 @@ async function test() {
   assert.equal(starTip(breeze.frames[19]), 10);
   assert.deepEqual(breeze.frames[19].pixels.slice(15 * 17), breeze.frames[0].pixels.slice(15 * 17));
   assert.ok(el('textImage').options.some(option => option.text === 'Winter Breeze'));
+  choosePreset('Fireworks 2027');
+  const fireworks = run('currentDesign()');
+  assert.equal(fireworks.frames.length, 500);
+  assert.ok(fireworks.frames.every(f => f.duration_ms === 60));
+  assert.deepEqual(run('drawFrame(selected, 30)'), fireworks.frames[0].pixels);
+  const at = (seconds, x, y) => run(`drawFrame(selected, ${seconds})`)[17 * y + x].join(',');
+  assert.equal(at(4.85, 8, 5), '255,250,255');
+  assert.equal(at(5, 8, 5), '0,0,0');
+  assert.notEqual(at(5, 10, 5), '0,0,0');
+  assert.equal(at(5, 11, 5), '0,0,0');
+  // The large burst holds its final positions while brightness falls.
+  const sparks = seconds => run(`drawFrame(selected, ${seconds})`)
+    .flatMap((rgb, i) => (i < 6 * 17 || i >= 11 * 17) && rgb.some(Boolean) ? [i] : []);
+  assert.ok(sparks(5.8).length > 0);
+  assert.deepEqual(sparks(5.8), sparks(6.7));
+  assert.equal(sparks(7.05).length, 0);
+  assert.equal(at(5, 1, 6), '255,229,61');
+  assert.equal(at(6, 1, 6), '255,56,56');
   choosePreset('Adventskerzen');
   assert.equal(el('presetCount').value, '200');
   assert.equal(el('presetPeriod').value, '100');

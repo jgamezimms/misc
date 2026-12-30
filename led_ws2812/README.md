@@ -33,7 +33,11 @@ The [design library](designs/) contains previous designs in the existing
 JSON v2 frame format. JSON v1 static images remain importable. Most presets
 export 40 frames at 100 ms each by default. Advent candles use 200 frames
 at 100 ms. **Winter Breeze** uses 96 frames at 80 ms for a full 7.68-second
-loop at 1× speed. You can adjust the frame count and duration in the
+loop at 1× speed. **Fireworks 2027** (A2.4d) exports 500 frames at 60 ms
+for a 30-second loop. Small bursts fade over 450 ms. Every 10 seconds a
+local white flash precedes a large burst starting at a radius of two LEDs.
+It expands for 750 ms, holds for 300 ms and fades over one second.
+The seeded sequence keeps the preview and export in sync. You can adjust the frame count and duration in the
 studio. Sampling starts at animation time zero. Scrolling text is
 exported as one full cycle, including its selected background. All designs
 loop. When saving or exporting, the speed control is baked into the frame
